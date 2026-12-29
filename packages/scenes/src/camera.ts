@@ -141,9 +141,12 @@ export function fitCameraToBox(
   if (right.lengthSq() < 1e-12) return 0;
   up.copy(right).cross(direction).normalize();
 
-  const verticalHalfFov = (camera.fov * Math.PI) / 360;
-  const tanVertical = Math.tan(verticalHalfFov);
-  const tanHorizontal = tanVertical * camera.aspect;
+  // panels cover part of the canvas; the subject has to fit what is left
+  // (the stage publishes that fraction, and centres the picture inside it)
+  const safe = (camera.userData.safe as { x: number; y: number } | undefined) ?? { x: 1, y: 1 };
+  const tanFull = Math.tan((camera.fov * Math.PI) / 360);
+  const tanVertical = tanFull * safe.y;
+  const tanHorizontal = tanFull * camera.aspect * safe.x;
   if (tanVertical <= 0 || tanHorizontal <= 0) return 0;
 
   let retreat = 0;
@@ -169,6 +172,37 @@ export function fitCameraToBox(
   camera.position.addScaledVector(direction, -retreat);
   return retreat;
 }
+
+/**
+ * Frame a flat drawing: aim at the middle of the box and stand exactly far
+ * enough back for it to fill the free part of the window, whatever its
+ * shape. Unlike fitCameraToBox this also steps closer, so a drawing is never
+ * a small thing in a large empty sky.
+ */
+export function frameBox(
+  camera: PerspectiveCamera,
+  target: Vector3,
+  bounds: Box3,
+  toward: Vector3,
+  padding = 1.3,
+): void {
+  bounds.getCenter(target);
+  camera.position.copy(target).addScaledVector(toward, 0.01 / toward.length());
+  fitCameraToBox(camera, target, bounds, padding);
+}
+
+/** Between two boxes, for a frame that opens or closes with its subject. */
+export function lerpBox(from: Box3, to: Box3, t: number, out: Box3): Box3 {
+  out.min.lerpVectors(from.min, to.min, t);
+  out.max.lerpVectors(from.max, to.max, t);
+  return out;
+}
+
+/** The whole drawing from above: where scenes 4, 5, 7 and 9 meet. */
+export const PLAN_VIEW: Pick<CameraKey, 'pos' | 'target'> = {
+  pos: [0, -4.4, 36],
+  target: [0, 0, 0],
+};
 
 /** Fit the current, possibly deformed, position attribute of a rig. */
 export function fitCameraToGeometry(

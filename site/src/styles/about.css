@@ -1,0 +1,111 @@
+@import './tokens.css';
+
+/* The long account, read on the plate itself: ink on gypsum. */
+
+html {
+  background: var(--gypsum);
+  color: var(--ink);
+  scroll-padding-top: calc(var(--bar) + 1rem);
+}
+
+#topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--bar);
+  padding: 0 var(--edge);
+  background: var(--night);
+  color: var(--gypsum);
+}
+.brand {
+  font-family: var(--title);
+  font-size: 1.75rem;
+  font-weight: 560;
+  line-height: 1;
+  text-decoration: none;
+}
+nav {
+  display: flex;
+  gap: clamp(0.25rem, 2vw, 1.25rem);
+}
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+  text-decoration: none;
+  border-block: 3px solid transparent;
+}
+nav a:hover {
+  color: var(--firuza);
+}
+nav a[aria-current] {
+  border-bottom-color: var(--firuza);
+}
+
+main {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 8vw, 5rem) 1.25rem 6rem;
+}
+main :focus-visible {
+  outline-color: var(--ink);
+}
+h1 {
+  font-size: clamp(3rem, 9vw, 5.25rem);
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+}
+h2 {
+  margin: 3rem 0 0.75rem;
+  font-size: 2rem;
+}
+main p,
+main li {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+main p + p {
+  margin-top: 1rem;
+}
+
+.short {
+  margin-top: 2rem;
+  padding: 1.75rem clamp(1.25rem, 4vw, 2rem) 2rem;
+  background: var(--lajvard);
+  color: var(--gypsum);
+}
+.short h2 {
+  margin-top: 0;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 440;
+}
+ul {
+  padding-left: 1.2rem;
+}
+li + li {
+  margin-top: 0.5rem;
+}
+main p a:not(.button):hover {
+  background: var(--firuza);
+}
+
+.actions {
+  margin-top: 3rem;
+}
+.actions .primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--gypsum);
+}
+.actions .primary:hover {
+  background: var(--firuza);
+  border-color: var(--firuza);
+  color: var(--night);
+}

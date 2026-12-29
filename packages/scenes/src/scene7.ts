@@ -1,6 +1,6 @@
 import { Box3, Vector3, type LineBasicMaterial, type LineSegments, type Object3D } from 'three';
 import { LIGHTING, lerpLighting, type VaultStage } from '@muqarnas/render';
-import { fitCameraToBox, sampleCameraPath, type CameraKey } from './camera.js';
+import { PLAN_VIEW, fitCameraToBox, sampleCameraPath, type CameraKey } from './camera.js';
 import { cascadeTiers, type RisingVaultRig } from './rig.js';
 
 /**
@@ -26,12 +26,6 @@ export interface Scene7Parts {
   readonly planLines?: LineSegments;
 }
 
-export interface Scene7Dom {
-  readonly captionA?: HTMLElement; // one reading of the drawing
-  readonly captionB?: HTMLElement; // the plan holds
-  readonly captionC?: HTMLElement; // the thesis
-}
-
 const smooth = (t: number) => {
   const x = Math.min(Math.max(t, 0), 1);
   return x * x * (3 - 2 * x);
@@ -47,8 +41,8 @@ const CAMERA_PATH: CameraKey[] = [
   // twisted around the vault and then immediately reversed toward plan view.
   { at: 0.18, pos: [13, -31, 25], target: [0, 0, 10] },
   { at: 0.36, pos: [7, -23, 42], target: [0, 0, 4] },
-  { at: 0.5, pos: [0, -6, 56], target: [0, 0, 0] }, // overhead: the drawing again
-  { at: 0.56, pos: [0, -6, 56], target: [0, 0, 0] }, // let the coincident plan breathe
+  { at: 0.5, ...PLAN_VIEW }, // overhead: the drawing again
+  { at: 0.56, ...PLAN_VIEW }, // let the coincident plan breathe
   { at: 0.76, pos: [-24, -27, 20], target: [0, 0, 8] }, // down the other side
   { at: 1.0, pos: [-26, -17, 7], target: [0, 0, 12] }, // looking up at the second building
 ];
@@ -57,7 +51,7 @@ const CAMERA_PATH: CameraKey[] = [
 const RAKE_A = LIGHTING.rake;
 const RAKE_B = { ...LIGHTING.rake, sun: { ...LIGHTING.rake.sun, azimuthDeg: 150 } };
 
-export function createScene7(parts: Scene7Parts, stage: VaultStage, dom: Scene7Dom = {}) {
+export function createScene7(parts: Scene7Parts, stage: VaultStage) {
   const pos = new Vector3();
   const tgt = new Vector3();
   // Capture one stable envelope before either rig begins to move. Refitting
@@ -68,6 +62,10 @@ export function createScene7(parts: Scene7Parts, stage: VaultStage, dom: Scene7D
   const frameBounds = new Box3();
   if (parts.rigA.geometry.boundingBox) frameBounds.copy(parts.rigA.geometry.boundingBox);
   if (parts.rigB.geometry.boundingBox) frameBounds.union(parts.rigB.geometry.boundingBox);
+
+  // the envelope sinks and rises on its own smooth clock, a little ahead of
+  // the masonry, so the overhead view can come close without any pumping
+  const height = frameBounds.max.z;
 
   return (p: number): void => {
     // A: stands complete out of scene 6, holds, then descends
@@ -94,6 +92,8 @@ export function createScene7(parts: Scene7Parts, stage: VaultStage, dom: Scene7D
     // the second reading's descent on the opposite side
     sampleCameraPath(CAMERA_PATH, p, pos, tgt);
     stage.camera.position.copy(pos);
+    const flat = p < 0.53 ? descend ** 3 : (1 - gB) ** 3;
+    frameBounds.max.z = height * (1 - flat);
     fitCameraToBox(stage.camera, tgt, frameBounds);
     stage.controls.target.copy(tgt);
     stage.controls.update();
@@ -106,16 +106,5 @@ export function createScene7(parts: Scene7Parts, stage: VaultStage, dom: Scene7D
         ? lerpLighting(LIGHTING.court, RAKE_B, toB)
         : lerpLighting(RAKE_A, LIGHTING.court, toCourt);
     stage.applyLighting(state);
-
-    // captions
-    if (dom.captionA) {
-      dom.captionA.style.opacity = String(span(p, 0.04, 0.12) * (1 - span(p, 0.2, 0.28)));
-    }
-    if (dom.captionB) {
-      dom.captionB.style.opacity = String(span(p, 0.44, 0.5) * (1 - span(p, 0.54, 0.62)));
-    }
-    if (dom.captionC) {
-      dom.captionC.style.opacity = String(span(p, 0.88, 0.96));
-    }
   };
 }

@@ -12,6 +12,8 @@
     "tallies": "tsx scripts/tallies.ts"
   },
   "dependencies": {
+    "@fontsource-variable/markazi-text": "^6.0.1",
+    "@fontsource-variable/readex-pro": "^6.0.1",
     "@muqarnas/lift": "*",
     "@muqarnas/plan": "*",
     "@muqarnas/render": "*",

@@ -1,11 +1,7 @@
-import { Group, LineBasicMaterial, LineSegments, Vector3 } from 'three';
+import { Box3, Group, LineBasicMaterial, LineSegments, Vector3 } from 'three';
 import { worldOutline, type Plan } from '@muqarnas/plan';
 import { LIGHTING, lerpLighting, type VaultStage } from '@muqarnas/render';
-import {
-  fitCameraToObject,
-  sampleCameraPath,
-  type CameraKey,
-} from './camera.js';
+import { PLAN_VIEW, fitCameraToBox, lerpBox, sampleCameraPath, type CameraKey } from './camera.js';
 import { INK, drawOn, inkLines, inkOpacity, smooth, span } from './ink.js';
 import { makePlanLines } from './planLines.js';
 
@@ -44,13 +40,6 @@ export interface Scene4Objects {
   readonly quarterCount: number;
   /** Writing order of the quarter: centroid radii, corner first. */
   readonly orderRadii: readonly number[];
-}
-
-export interface Scene4Dom {
-  readonly captionA?: HTMLElement; // the armature
-  readonly captionB?: HTMLElement; // one quarter, written
-  readonly captionC?: HTMLElement; // symmetry carries it
-  readonly captionD?: HTMLElement; // seams; the word is whole
 }
 
 const DIM = 0.42;
@@ -152,20 +141,23 @@ export function makeScene4Objects(plan: Plan): Scene4Objects {
 }
 
 const CAMERA_PATH: CameraKey[] = [
-  { at: 0.0, pos: [0, -5, 40], target: [0, 0, 0] }, // the empty field
-  { at: 0.1, pos: [0, -5, 40], target: [0, 0, 0] }, // held while the armature rules
+  { at: 0.0, ...PLAN_VIEW }, // the empty field
+  { at: 0.1, ...PLAN_VIEW }, // held while the armature rules
   { at: 0.18, pos: [8.6, 6.4, 9], target: [9.3, 9.3, 0] }, // down to the corner
   { at: 0.32, pos: [7.4, 4.6, 13], target: [7.6, 7.6, 0] }, // drifting in with the writing
   { at: 0.52, pos: [3.4, 0.2, 24], target: [4.2, 4.2, 0] }, // the quarter nearly whole
-  // aimed low, so the turning quarter sweeps above the caption band
-  { at: 0.62, pos: [0, -6, 46], target: [0, -3.2, 0] },
-  { at: 0.86, pos: [0, -7, 58], target: [0, 0, 0] }, // scene 5's opening
-  { at: 1.0, pos: [0, -7, 58], target: [0, 0, 0] },
+  { at: 0.62, ...PLAN_VIEW }, // back out for the turning, and scene 5's opening
+  { at: 1.0, ...PLAN_VIEW },
 ];
 
-export function createScene4(objects: Scene4Objects, stage: VaultStage, dom: Scene4Dom = {}) {
+export function createScene4(objects: Scene4Objects, stage: VaultStage) {
   const pos = new Vector3();
   const tgt = new Vector3();
+  objects.settled.geometry.computeBoundingBox();
+  objects.quarterInk.geometry.computeBoundingBox();
+  const whole = objects.settled.geometry.boundingBox!;
+  const quarter = objects.quarterInk.geometry.boundingBox!;
+  const frame = new Box3();
 
   return (p: number): void => {
     const settle = span(p, 0.87, 0.93);
@@ -197,32 +189,16 @@ export function createScene4(objects: Scene4Objects, stage: VaultStage, dom: Sce
     // camera
     sampleCameraPath(CAMERA_PATH, p, pos, tgt);
     stage.camera.position.copy(pos);
-    // Keep the authored corner close-up, but protect the complete subject
-    // of each phase: the written quarter first, then the assembled plan.
-    if (p >= 0.13 && p <= 0.55) {
-      fitCameraToObject(stage.camera, tgt, objects.quarterInk);
-    } else if (p >= 0.62) {
-      fitCameraToObject(stage.camera, tgt, objects.group);
-    }
+    // the frame closes on the quarter while it is written, then opens to
+    // the whole square before the turning begins
+    lerpBox(whole, quarter, span(p, 0.1, 0.18), frame);
+    lerpBox(frame, whole, span(p, 0.52, 0.62), frame);
+    fitCameraToBox(stage.camera, tgt, frame);
     stage.controls.target.copy(tgt);
     stage.controls.update();
 
     // drafting light easing into scene 5's reading state
     const state = lerpLighting(LIGHTING.ember, LIGHTING.court, span(p, 0.58, 0.84));
     stage.applyLighting({ ...state, exposure: state.exposure + 0.25 * span(p, 0.78, 0.92) });
-
-    // captions
-    if (dom.captionA) {
-      dom.captionA.style.opacity = String(span(p, 0.03, 0.09) * (1 - span(p, 0.14, 0.2)));
-    }
-    if (dom.captionB) {
-      dom.captionB.style.opacity = String(span(p, 0.22, 0.28) * (1 - span(p, 0.5, 0.56)));
-    }
-    if (dom.captionC) {
-      dom.captionC.style.opacity = String(span(p, 0.58, 0.64) * (1 - span(p, 0.76, 0.82)));
-    }
-    if (dom.captionD) {
-      dom.captionD.style.opacity = String(span(p, 0.84, 0.9) * (1 - span(p, 0.96, 1)));
-    }
   };
 }

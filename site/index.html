@@ -1,904 +1,357 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-level="simple">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#10193a" />
     <meta
       name="description"
-      content="A muqarnas vault raised from its plan — al-Kāshī's method, the Takht-i Sulaymān plate, and the light it was all for."
+      content="Look up into a muqarnas vault raised from a 750-year-old drawing. Watch how it is built, then explore the four buildings one drawing can make."
     />
-    <title>Muqarnas — the vault from its plan</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap"
-    />
-    <style>
-      #stage {
-        position: fixed;
-        inset: 0;
-        z-index: 0;
-      }
-      .track {
-        position: relative;
-        z-index: 1;
-        pointer-events: none;
-      }
-      #intro-track {
-        height: 170vh;
-      }
-      #scene1-track {
-        height: 460vh;
-      }
-      #intro {
-        position: fixed;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 1.4rem;
-        text-align: center;
-        padding: 0 1.6rem;
-        z-index: 2;
-        pointer-events: none;
-      }
-      #intro h1 {
-        font-family: 'Cormorant Garamond', Georgia, serif;
-        font-weight: 600;
-        font-size: 2.6rem;
-        letter-spacing: 0.34em;
-        margin-left: 0.34em;
-        text-transform: uppercase;
-        color: var(--ink);
-      }
-      #intro .lex {
-        max-width: 34rem;
-        font-family: 'Cormorant Garamond', Georgia, serif;
-        font-size: 1.24rem;
-        line-height: 1.66;
-        color: var(--ink);
-      }
-      #intro .lex .term {
-        font-style: italic;
-      }
-      #intro .lex .ar {
-        color: var(--accent);
-      }
-      #intro .hist {
-        max-width: 33rem;
-        font-family: 'Cormorant Garamond', Georgia, serif;
-        font-style: italic;
-        font-size: 1.12rem;
-        line-height: 1.7;
-        color: var(--dim);
-      }
-      #intro .rule {
-        width: 4.5rem;
-        height: 1px;
-        background: var(--accent);
-        opacity: 0.55;
-      }
-      #scene2-track {
-        height: 560vh;
-      }
-      #scene3-track {
-        height: 620vh;
-      }
-      #scene4-track {
-        height: 660vh;
-      }
-      .scene-caption .sexa {
-        display: block;
-        font-size: 1.45rem;
-        font-style: normal;
-        letter-spacing: 0.14em;
-        color: var(--accent);
-        margin-bottom: 0.5rem;
-        font-variant-numeric: tabular-nums;
-      }
-      #scene5-track {
-        height: 520vh;
-      }
-      #scene6-track {
-        height: 640vh;
-      }
-      #scene7-track {
-        height: 740vh;
-      }
-      #scene8-track {
-        height: 1300vh;
-      }
-      #scene9-track {
-        height: 620vh;
-      }
-      #explore-section {
-        min-height: 100svh;
-        position: relative;
-        z-index: 3;
-        pointer-events: auto;
-        display: grid;
-        place-items: center;
-        overflow: hidden;
-        padding: 4rem 1.5rem;
-        background-color: var(--bg);
-        text-align: center;
-        transition: background-color 0.8s ease;
-      }
-      #explore-section.viewer-open {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        min-height: 0;
-        z-index: 5;
-        padding: 0;
-        pointer-events: none;
-        background-color: transparent;
-      }
-      .explore-intro {
-        width: min(38rem, calc(100vw - 3rem));
-        position: relative;
-        transition:
-          opacity 0.45s ease,
-          transform 0.65s ease;
-      }
-      .viewer-open .explore-intro {
-        opacity: 0;
-        transform: translateY(-1rem);
-        pointer-events: none;
-      }
-      .explore-kicker {
-        display: block;
-        margin-bottom: 1.1rem;
-        color: var(--accent);
-        font-size: 0.66rem;
-        letter-spacing: 0.48em;
-        text-transform: uppercase;
-      }
-      .explore-intro h2 {
-        margin: 0;
-        color: var(--ink);
-        font-family: 'Cormorant Garamond', Georgia, serif;
-        font-size: clamp(2.2rem, 7vw, 4.8rem);
-        font-weight: 500;
-        letter-spacing: 0.02em;
-        line-height: 1;
-      }
-      .explore-intro p {
-        max-width: 31rem;
-        margin: 1.35rem auto 0;
-        color: var(--dim);
-        font-family: 'Cormorant Garamond', Georgia, serif;
-        font-size: 1.15rem;
-        font-style: italic;
-        line-height: 1.65;
-      }
-      #explore-open,
-      #viewer-close {
-        border: 1px solid rgba(183, 169, 127, 0.62);
-        background: rgba(20, 18, 14, 0.72);
-        color: var(--ink);
-        font: inherit;
-        font-size: 0.66rem;
-        letter-spacing: 0.34em;
-        text-transform: uppercase;
-        cursor: pointer;
-        transition:
-          border-color 0.35s ease,
-          background-color 0.35s ease,
-          color 0.35s ease;
-      }
-      #explore-open {
-        margin-top: 2rem;
-        padding: 0.85rem 1.35rem 0.85rem 1.65rem;
-      }
-      #explore-open:hover,
-      #viewer-close:hover {
-        border-color: var(--accent);
-        background: rgba(183, 169, 127, 0.12);
-        color: #fff8e8;
-      }
-      #viewer-ui {
-        position: fixed;
-        inset: 0;
-        z-index: 6;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.55s ease 0.2s;
-      }
-      .viewer-open #viewer-ui {
-        opacity: 1;
-      }
-      #viewer-close {
-        position: fixed;
-        top: max(1rem, env(safe-area-inset-top));
-        left: max(1rem, env(safe-area-inset-left));
-        padding: 0.65rem 0.8rem 0.65rem 1.05rem;
-        pointer-events: auto;
-      }
-      #drag-hint {
-        position: fixed;
-        bottom: max(1.4rem, env(safe-area-inset-bottom));
-        left: 50%;
-        transform: translateX(-50%);
-        color: var(--dim);
-        font-size: 0.62rem;
-        letter-spacing: 0.34em;
-        text-transform: uppercase;
-        white-space: nowrap;
-        opacity: 0;
-        transition: opacity 0.6s ease;
-        pointer-events: none;
-      }
-      .runway {
-        height: 40vh;
-      }
-      .scene-caption {
-        position: fixed;
-        left: 50%;
-        transform: translateX(-50%);
-        bottom: 7.5vh;
-        /* explicit width: a centred fixed box otherwise shrink-fits against
-           half the viewport and collapses to a word-wide column on phones */
-        width: min(37rem, calc(100vw - 2rem));
-        box-sizing: border-box;
-        padding: 1.5rem 2.2rem 1.7rem;
-        text-align: center;
-        opacity: 0;
-        z-index: 2;
-        pointer-events: none;
-        /* a soft pillow of the page's own dark, so words never wrestle
-           the plaster behind them */
-        background: radial-gradient(
-          ellipse closest-side,
-          rgba(13, 12, 9, 0.96) 0%,
-          rgba(13, 12, 9, 0.9) 42%,
-          rgba(13, 12, 9, 0.55) 72%,
-          rgba(13, 12, 9, 0) 100%
-        );
-      }
-      .scene-caption .num {
-        display: block;
-        font-size: 0.67rem;
-        letter-spacing: 0.55em;
-        color: var(--accent);
-        margin-bottom: 0.6rem;
-        text-transform: uppercase;
-        text-shadow: 0 1px 10px rgba(10, 9, 6, 0.95);
-      }
-      .scene-caption p {
-        font-family: 'Cormorant Garamond', Georgia, serif;
-        font-size: 1.28rem;
-        font-weight: 500;
-        color: var(--ink);
-        font-style: italic;
-        line-height: 1.62;
-        letter-spacing: 0.012em;
-        text-shadow:
-          0 1px 14px rgba(10, 9, 6, 0.95),
-          0 0 3px rgba(10, 9, 6, 0.85);
-      }
-      /* the rail: hairlines at the edge, numerals only on approach */
-      #act-rail {
-        position: fixed;
-        top: 50%;
-        right: 0;
-        transform: translateY(-50%);
-        z-index: 4;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 0.55rem;
-        padding: 1rem 0.9rem 1rem 3rem;
-      }
-      .act-tick {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 0.55rem;
-        background: none;
-        border: 0;
-        padding: 0.15rem 0;
-        cursor: pointer;
-        color: var(--dim);
-        font: inherit;
-      }
-      .act-tick i {
-        display: block;
-        width: 0.7rem;
-        height: 1px;
-        background: currentColor;
-        opacity: 0.45;
-        transition:
-          width 0.35s ease,
-          opacity 0.35s ease;
-      }
-      .act-tick.is-current {
-        color: var(--accent);
-      }
-      .act-tick.is-current i {
-        width: 1.35rem;
-        opacity: 1;
-      }
-      .act-numeral {
-        font-size: 0.56rem;
-        letter-spacing: 0.24em;
-        font-variant-numeric: tabular-nums;
-        opacity: 0;
-        transform: translateX(0.35rem);
-        transition:
-          opacity 0.35s ease,
-          transform 0.35s ease;
-      }
-      #act-rail:hover .act-numeral,
-      #act-rail:focus-within .act-numeral {
-        opacity: 1;
-        transform: none;
-      }
-      .act-tick:hover i,
-      .act-tick:focus-visible i {
-        width: 1.35rem;
-        opacity: 1;
-      }
-      #skip-to-coda {
-        position: fixed;
-        top: 1.6rem;
-        left: 1.8rem;
-        z-index: 7;
-        font-family: Georgia, serif;
-        font-size: 0.62rem;
-        letter-spacing: 0.34em;
-        text-transform: uppercase;
-        color: var(--dim);
-        text-decoration: none;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.4s ease;
-      }
-      #skip-to-coda:focus,
-      #skip-to-coda:focus-visible {
-        opacity: 1;
-        pointer-events: auto;
-        color: var(--accent);
-        outline: 1px solid var(--accent);
-        outline-offset: 0.4rem;
-      }
-      html.free-look-open #act-rail,
-      html.free-look-open #skip-to-coda {
-        opacity: 0;
-        pointer-events: none;
-      }
-      @media (max-width: 640px) {
-        #act-rail {
-          gap: 0.4rem;
-          /* no wide hover gutter on a phone: there is no hover, and the
-             padding would put an invisible tap strip over the caption */
-          padding: 0.6rem 0.45rem;
-        }
-        .act-tick i {
-          width: 0.45rem;
-        }
-      }
-      /* numerals are a hover affordance; a touch pointer never sees them */
-      @media (hover: none) {
-        .act-numeral {
-          display: none;
-        }
-      }
-      .act-anchor {
-        position: absolute;
-        top: 0;
-      }
-      /* the coda's light bar — the low sun, in the viewer's hands */
-      #coda-panel {
-        position: fixed;
-        right: 2rem;
-        bottom: 2.2rem;
-        opacity: 0;
-        pointer-events: none;
-        display: flex;
-        align-items: center;
-        gap: 0.8rem;
-        transition: opacity 0.55s ease;
-      }
-      #coda-panel label {
-        font-size: 0.62rem;
-        letter-spacing: 0.4em;
-        text-transform: uppercase;
-        color: var(--dim);
-      }
-      #coda-panel input {
-        width: 10rem;
-        accent-color: var(--accent);
-        cursor: pointer;
-      }
-      @media (max-width: 640px) {
-        #coda-panel {
-          right: 1rem;
-          bottom: calc(max(4.4rem, env(safe-area-inset-bottom) + 3.5rem));
-        }
-        #coda-panel input {
-          width: 7rem;
-        }
-        #drag-hint {
-          font-size: 0.56rem;
-          letter-spacing: 0.25em;
-        }
-      }
-      @media (max-width: 640px) {
-        .scene-caption {
-          padding: 1.1rem 1.2rem 1.3rem;
-          bottom: 5.5vh;
-        }
-        .scene-caption p {
-          font-size: 1.08rem;
-          line-height: 1.55;
-        }
-      }
-      /* the piece for ears: visually hidden, fully readable */
-      .sr-only {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
-        white-space: nowrap;
-        border: 0;
-      }
-      #dissolve {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        opacity: 0;
-        z-index: 3;
-        pointer-events: none;
-      }
-      #about-link {
-        position: fixed;
-        top: 1.4rem;
-        right: 1.6rem;
-        z-index: 4;
-        font-size: 0.68rem;
-        letter-spacing: 0.4em;
-        text-transform: uppercase;
-        color: var(--dim);
-        text-decoration: none;
-        transition:
-          color 0.4s ease,
-          opacity 0.35s ease;
-      }
-      #about-link:hover {
-        color: var(--accent);
-      }
-      html.free-look-open,
-      html.free-look-open body {
-        overflow: hidden;
-        overscroll-behavior: none;
-      }
-      html.free-look-open #about-link {
-        opacity: 0;
-        pointer-events: none;
-      }
-      #loader {
-        position: fixed;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 1.1rem;
-        background: var(--bg);
-        z-index: 5;
-        transition: opacity 1.2s ease;
-      }
-      #loader.done {
-        opacity: 0;
-        pointer-events: none;
-      }
-      #loader h1 {
-        font-family: 'Cormorant Garamond', Georgia, serif;
-        font-weight: 600;
-        font-size: 2.1rem;
-        letter-spacing: 0.34em;
-        text-transform: uppercase;
-        margin-left: 0.34em;
-        color: var(--ink);
-      }
-      #loader .sub {
-        font-size: 0.66rem;
-        letter-spacing: 0.42em;
-        text-transform: uppercase;
-        color: var(--accent);
-        margin-left: 0.42em;
-      }
-      #load-rule {
-        width: 13rem;
-        height: 1px;
-        background: rgba(232, 226, 213, 0.14);
-        margin-top: 0.5rem;
-        overflow: hidden;
-      }
-      #load-rule i {
-        display: block;
-        height: 100%;
-        width: 0%;
-        background: var(--accent);
-        transition: width 0.35s ease;
-      }
-      #load-status {
-        font-size: 0.7rem;
-        letter-spacing: 0.2em;
-        color: var(--dim);
-      }
-      #hint {
-        position: fixed;
-        bottom: 2.2rem;
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: 0.68rem;
-        letter-spacing: 0.4em;
-        text-transform: uppercase;
-        color: var(--dim);
-        z-index: 2;
-        transition: opacity 0.6s ease;
-        animation: hint-breathe 3.2s ease-in-out infinite;
-      }
-      @media (max-height: 500px) and (orientation: landscape) {
-        #hint {
-          bottom: calc(env(safe-area-inset-bottom) + 0.35rem);
-        }
-      }
-      @keyframes hint-breathe {
-        0%,
-        100% {
-          transform: translateX(-50%) translateY(0);
-        }
-        50% {
-          transform: translateX(-50%) translateY(0.35rem);
-        }
-      }
-    </style>
+    <title>Muqarnas</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles/app.css" />
+    <script>
+      // before first paint: scripting is on, and the reader's own text level
+      document.documentElement.classList.add('js');
+      document.documentElement.dataset.place = 'home';
+      try {
+        if (localStorage.getItem('muqarnas-level') === 'scholar')
+          document.documentElement.dataset.level = 'scholar';
+      } catch {}
+      // a tap on a button before the page's script has arrived is not lost
+      document.addEventListener('click', (e) => {
+        const button = e.target.closest?.('[data-go]');
+        if (button) window.earlyTap = button.dataset.go;
+      }, { once: true });
+    </script>
   </head>
   <body>
-    <div id="stage"></div>
-
-    <div id="loader">
-      <h1>Muqarnas</h1>
-      <span class="sub">the vault from its plan</span>
-      <div id="load-rule"><i></i></div>
-      <span id="load-status">…</span>
+    <div id="stage">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="./poster-tall.jpg" />
+        <img id="poster" src="./poster.jpg" alt="" />
+      </picture>
     </div>
-    <a id="about-link" href="about.html">about</a>
-    <a id="skip-to-coda" href="#coda">skip to the vault</a>
+    <canvas id="dissolve" aria-hidden="true"></canvas>
 
-    <nav id="act-rail" aria-label="Acts"></nav>
+    <header id="topbar">
+      <a class="brand" href="#home">Muqarnas</a>
+      <nav aria-label="Main">
+        <a href="#story" data-nav="story">Story</a>
+        <a href="#explore" data-nav="explore">Explore</a>
+        <a href="about.html">About</a>
+      </nav>
+    </header>
 
-    <!-- the piece, for readers who hear it: the visual text layer below is
-         scroll-choreographed opacity, meaningless read all at once, so it is
-         hidden from assistive tech and the whole narrative lives here -->
-    <section class="sr-only" aria-label="Muqarnas — the piece as text">
-      <h1>Muqarnas — the vault from its plan</h1>
+    <section id="home" aria-labelledby="home-title">
+      <h1 id="home-title">Muqarnas <span lang="ar" dir="rtl">مقرنص</span></h1>
       <p>
-        This page is a scroll-driven three-dimensional piece. As you scroll, a
-        medieval vault design is drawn, solved, and raised before the camera; this
-        section carries its full narration in reading order.
+        Look up. This ceiling survives only as a drawing on a plaster plate, made in Iran about
+        750 years ago. Nobody knows if it was ever built.
       </p>
-      <p>
-        A muqarnas — Arabic muqarnaṣ — is the stalactite vault of Islamic
-        architecture: tiers of small carved cells, ring upon ring, that turn a
-        dome's underside into stepped concavities of light. By the eleventh century
-        it crowned portals and domes from Samarkand to Córdoba. In the fifteenth,
-        the astronomer al-Kāshī wrote down the masons' method — one module, one
-        curve, one table of measures. This site raises a vault his way, from a
-        single thirteenth-century drawing.
-      </p>
-      <p>
-        I — the square and the circle. A square room, a round dome: they do not
-        meet, and whatever the dome stands on, the corners are left over. The zone
-        of transition is the gap between the room a builder can make and the dome a
-        builder wants; everything that follows is its answer.
-      </p>
-      <p>
-        II — the module. One measure runs through everything: the miqyās, the base
-        of the largest facet; a cell stands exactly two of it tall. The masons'
-        recipe as al-Kāshī wrote it: strike an oblique at thirty degrees, divide it
-        in five, fold two fifths onto the vertical — a facet, one sixth of a
-        circle, a ramp, nothing else. The taʿdīl coefficient, 1;43,33,48,40 in
-        sexagesimal, turns a cell's facet-bases into its surface; the manuscript
-        tables 1;43,33,45,41, the difference entering through al-Kāshī's facet
-        height, isolated by Dold-Samplonius five centuries later. Two profiles face
-        to face make the niche every cell is cast from.
-      </p>
-      <p>
-        III — the alphabet. Two seeds, the square and the forty-five-degree
-        rhombus; their divisions and remainders give eight letters — halves, the
-        jug, the almond, two bipeds. Cells wear roofs; bipeds only connect. The
-        full drawing spells the sky with <span data-tally="total">632</span> letters yet uses only four of the
-        eight kinds.
-      </p>
-      <p>
-        IV — the plan. The master rules frame, seams, and diagonals, and writes one
-        quarter from a corner in toward the crown — <span data-tally="quarter">157</span> letters in this
-        digitisation's count. Symmetry turns it four times, four diamonds stitch
-        the seams, and the word is whole: <span data-tally="total">632</span>.
-      </p>
-      <p>
-        V — the lift. This is not a rosette; it is a building seen from above. The
-        first tier stands, two cells to a corner — the family Harb proposed for the
-        plate, and the one this site raises.
-      </p>
-      <p>
-        VI — tier on tier. Each ring stands on the roofs of the ring below; nothing
-        floats, or the whole reading is refused. The crown closes to a ring, not a
-        point. Stand beneath it: everything the drawing knew is over your head.
-      </p>
-      <p>
-        VII — the same plan, twice. A vault stands: one reading, seventeen tiers to
-        the crown ring. It descends into its plan; the plan holds; it rises again,
-        differently — same projection, different building, both correct. The
-        drawing does not determine the building, and the master's knowledge was
-        never fully in the plan.
-      </p>
-      <p>
-        VIII — the day. Nothing moves except the sun. Each cell is a cup set at its
-        own angle; as the light walks the horizon every cup fills and empties in
-        its own time, and when the sun returns to where it began, nothing has
-        looked the same twice.
-      </p>
-      <p>
-        IX — the return. The ember hour: ring gives back ring, down through the
-        tiers, into the plan, into the module, into the point it was struck from.
-        Everything here grew out of this, and goes back into it. Good night.
-      </p>
-      <p>
-        After the return, a separate free-look viewer presents the completed
-        reconstruction as an object rather than another scroll scene. Activate
-        the viewer, then drag to turn the vault from any side and from beneath;
-        pinch or ctrl-scroll zooms, a slider walks the low light around the
-        horizon, and a close control returns to the page. A fuller scholarly
-        account, with sources, is on the about page.
-      </p>
+      <div class="actions">
+        <button type="button" class="button primary" data-go="watch">Watch the story</button>
+        <button type="button" class="button" data-go="explore">Explore the vault</button>
+      </div>
+      <p id="status" role="status"></p>
     </section>
 
-    <div id="visual-text" aria-hidden="true">
-    <div id="intro">
-      <h1>Muqarnas</h1>
-      <div class="rule"></div>
-      <p class="lex">
-        <span class="term">muqarnas</span> <span class="ar">(مقرنص)</span> — the honeycomb
-        vaulting of Islamic architecture: tiers of small carved cells, corbelled ring
-        over ring, that turn a dome's underside into stepped pockets of light.
-      </p>
-      <p class="hist">
-        By the eleventh century it crowned portals and domes from Samarkand to Córdoba.
-        In the fifteenth, the astronomer al-Kāshī wrote down the masons' method — one
-        module, one curve, one table of measures. This site raises a vault his way, from
-        a single drawing, before your eyes.
-      </p>
-    </div>
-
-    <div class="scene-caption" id="cap-1a">
-      <span class="num">I — the square and the circle</span>
-      <p>A square room. A round dome.</p>
-    </div>
-    <div class="scene-caption" id="cap-1b">
-      <span class="num">I</span>
-      <p>They do not meet. Whatever the dome stands on, the corners are left over.</p>
-    </div>
-    <div class="scene-caption" id="cap-1c">
-      <span class="num">I</span>
-      <p>The zone of transition — the gap between the room a builder can make and the
-      dome a builder wants. Everything that follows is its answer.</p>
-    </div>
-
-    <div class="scene-caption" id="cap-2a">
-      <span class="num">II — the module</span>
-      <p>One measure runs through everything that follows: the miqyās, the base of the
-      largest facet. A cell stands exactly two of it tall.</p>
-    </div>
-    <div class="scene-caption" id="cap-2b">
-      <span class="num">II</span>
-      <p>The masons' recipe, as al-Kāshī wrote it down: strike an oblique at thirty
-      degrees, divide it in five, fold two fifths onto the vertical. A facet, one sixth
-      of a circle, a ramp — nothing else.</p>
-    </div>
-    <div class="scene-caption" id="cap-2c">
-      <span class="num">II</span>
-      <span class="sexa" id="cap-2c-num">0;00,00,00,00</span>
-      <p>The taʿdīl: multiply a cell's facet-bases by this length and you have its
-      surface — the facet counts whole, the tapering roof counts half. The manuscript
-      tables 1;43,33,45,41; the difference enters through al-Kāshī's facet height,
-      isolated by Dold-Samplonius five centuries later.</p>
-    </div>
-    <div class="scene-caption" id="cap-2d">
-      <span class="num">II</span>
-      <p>Two of them, face to face: the niche every cell is cast from. The whole
-      alphabet wears this one curve.</p>
-    </div>
-
-    <div class="scene-caption" id="cap-3a">
-      <span class="num">III — the alphabet</span>
-      <p>Two seeds, one rib: the square, and the rhombus of its half-turn — forty-five
-      degrees and its complement. Everything else is a division or a remainder.</p>
-    </div>
-    <div class="scene-caption" id="cap-3b">
-      <span class="num">III</span>
-      <p>Bisect each seed for its halves. Cut a quarter octagon from the square's corner:
-      the jug, and the large biped it leaves behind. Drop perpendiculars inside the
-      rhombus: the almond, and the small biped around it.</p>
-    </div>
-    <div class="scene-caption" id="cap-3c">
-      <span class="num">III</span>
-      <p>Eight letters. Six know their apex — the marked corner, its two module sides
-      the curved ones, where the profile rises. The seeds decide theirs only when
-      placed. Cells wear roofs; bipeds only connect.</p>
-    </div>
-    <div class="scene-caption" id="cap-3d">
-      <span class="num">III</span>
-      <p>Letters into words: the plate's own corner, where the readings this site
-      raises begin. The
-      full drawing spells the sky with <span id="cap-3d-total" data-tally="total">632</span> letters, yet
-      uses only four of the eight: <span id="cap-3d-sq" data-tally="squares">248</span> squares,
-      <span id="cap-3d-rh" data-tally="rhombi">360</span> rhombi, <span id="cap-3d-hr" data-tally="halfRhombi">16</span> half-rhombi,
-      and <span id="cap-3d-jug" data-tally="jugs">8</span> jugs paired on the diagonals. No almond, no
-      biped — a word never needs the whole alphabet. That word is next.</p>
-    </div>
-
-    <div class="scene-caption" id="cap-4a">
-      <span class="num">IV — the plan</span>
-      <p>The drawing board again, and the same square field. The master rules the frame,
-      the seams, and the diagonals — and begins in a corner.</p>
-    </div>
-    <div class="scene-caption" id="cap-4b">
-      <span class="num">IV</span>
-      <p>One quarter is enough to draw: <span id="cap-4b-n" data-tally="quarter">157</span> letters, written
-      from the corner in toward the crown — the same order the vault will be built in,
-      because the outermost ring is the lowest tier.</p>
-    </div>
-    <div class="scene-caption" id="cap-4c">
-      <span class="num">IV</span>
-      <p>Symmetry does the rest, a right angle at a time. This is the medium's own
-      economy: the Takht-i Sulaymān plate records only a quarter — the turning was
-      understood.</p>
-    </div>
-    <div class="scene-caption" id="cap-4d">
-      <span class="num">IV</span>
-      <p>Four diamonds stitch the seams no quarter can hold, and the word is whole:
-      <span id="cap-4d-n" data-tally="total">632</span> letters. Now it stops being a drawing.</p>
-    </div>
-
-    <div class="scene-caption" id="cap-a">
-      <span class="num">IV → V</span>
-      <p>This is not a rosette. It is a building, seen from above.</p>
-    </div>
-    <div class="scene-caption" id="cap-b">
-      <span class="num">V — the lift</span>
-      <p>The first tier stands. This reading begins in the corners, two cells to a
-      corner — the family Harb proposed for the plate, and the one this site raises.</p>
-    </div>
-
-    <div class="scene-caption" id="cap-6a">
-      <span class="num">VI — tier on tier</span>
-      <p>Each ring stands on the roofs of the ring below. Nothing floats: a cell must
-      land where the tier beneath will carry it, or the whole reading is refused.</p>
-    </div>
-    <div class="scene-caption" id="cap-6b">
-      <span class="num">VI</span>
-      <p>Halfway up, the geometry begins doing what it is for: the cells cup the low
-      light, and the vault carves itself into shadow and blade.</p>
-    </div>
-    <div class="scene-caption" id="cap-6c">
-      <span class="num">VI</span>
-      <p>The crown closes to a ring, not a point — the plan was an annulus all along,
-      <span id="cap-6c-n" data-tally="tiers">17</span> tiers to its rim. Stand beneath it: everything the
-      drawing knew is over your head.</p>
-    </div>
-
-    <div class="scene-caption" id="cap-7a">
-      <span class="num">VII — the same plan, twice</span>
-      <p>A vault stands: one reading of the drawing, seventeen tiers to the crown ring.</p>
-    </div>
-    <div class="scene-caption" id="cap-7b">
-      <span class="num">VII</span>
-      <p>The vault returns to its plan. The plan holds.</p>
-    </div>
-    <div class="scene-caption" id="cap-7c">
-      <span class="num">VII</span>
-      <p>It rises again — differently. Same projection, different building, both correct.
-      The drawing does not determine the building, and the master's knowledge was never
-      fully in the plan.</p>
-    </div>
-    <div class="scene-caption" id="cap-8a">
-      <span class="num">VIII — the day</span>
-      <p>Nothing will move now except the sun. Watch what the geometry was for.</p>
-    </div>
-    <div class="scene-caption" id="cap-8b">
-      <span class="num">VIII</span>
-      <p>Each cell is a cup set at its own angle. As the key walks the horizon, every
-      cup fills and empties in its own time — the same plaster, read differently by
-      the hour.</p>
-    </div>
-    <div class="scene-caption" id="cap-8c">
-      <span class="num">VIII</span>
-      <p>The sun comes back to where it began. It was the only thing that moved, and
-      nothing looked the same twice.</p>
-    </div>
-    <div class="scene-caption" id="cap-9a">
-      <span class="num">IX — the return</span>
-      <p>The ember hour. Ring gives back ring, the way it was raised.</p>
-    </div>
-    <div class="scene-caption" id="cap-9b">
-      <span class="num">IX</span>
-      <p>Down through the tiers, into the plan. The day lowers to ember, and the ink
-      rises back through the warm plaster — the drawing was under the building all
-      along.</p>
-    </div>
-    <div class="scene-caption" id="cap-9c">
-      <span class="num">IX</span>
-      <p>Into the module. Into the point it was struck from. Everything here grew out
-      of this, and goes back into it. Good night.</p>
-    </div>
-    <span id="hint">scroll</span>
-    </div>
-
-    <div class="track" id="intro-track" data-act data-slug="intro" data-label="Introduction"><span class="act-anchor" id="intro" aria-hidden="true"></span></div>
-    <div class="track" id="scene1-track" data-act data-slug="i-square-and-circle" data-label="I — the square and the circle"><span class="act-anchor" id="i-square-and-circle" aria-hidden="true"></span></div>
-    <div class="track runway cut"></div>
-    <div class="track" id="scene2-track" data-act data-slug="ii-the-module" data-label="II — the module"><span class="act-anchor" id="ii-the-module" aria-hidden="true"></span></div>
-    <div class="track runway cut"></div>
-    <div class="track" id="scene3-track" data-act data-slug="iii-the-alphabet" data-label="III — the alphabet"><span class="act-anchor" id="iii-the-alphabet" aria-hidden="true"></span></div>
-    <div class="track runway cut"></div>
-    <div class="track" id="scene4-track" data-act data-slug="iv-the-plan" data-label="IV — the plan"><span class="act-anchor" id="iv-the-plan" aria-hidden="true"></span></div>
-    <div class="track runway cut"></div>
-    <div class="track" id="scene5-track" data-act data-slug="v-the-lift" data-label="V — the lift"><span class="act-anchor" id="v-the-lift" aria-hidden="true"></span></div>
-    <div class="track runway"></div>
-    <div class="track" id="scene6-track" data-act data-slug="vi-tier-on-tier" data-label="VI — tier on tier"><span class="act-anchor" id="vi-tier-on-tier" aria-hidden="true"></span></div>
-    <div class="track runway"></div>
-    <div class="track" id="scene7-track" data-act data-slug="vii-the-same-plan-twice" data-label="VII — the same plan, twice"><span class="act-anchor" id="vii-the-same-plan-twice" aria-hidden="true"></span></div>
-    <div class="track runway cut"></div>
-    <div class="track" id="scene8-track" data-act data-slug="viii-the-day" data-label="VIII — the day"><span class="act-anchor" id="viii-the-day" aria-hidden="true"></span></div>
-    <div class="track runway"></div>
-    <div class="track" id="scene9-track" data-act data-slug="ix-the-return" data-label="IX — the return"><span class="act-anchor" id="ix-the-return" aria-hidden="true"></span></div>
-    <div class="track runway"></div>
-
-    <section class="track" id="explore-section" data-act data-slug="coda" data-label="Coda — free look"
-      aria-labelledby="explore-title"><span class="act-anchor" id="coda" aria-hidden="true"></span>
-      <div class="explore-intro">
-        <span class="explore-kicker">after the return</span>
-        <h2 id="explore-title">The vault, in your hands</h2>
-        <p>
-          The story ends at the point. The reconstruction remains here as an object:
-          complete, turnable, and lit from any hour.
-        </p>
-        <button id="explore-open" type="button" aria-controls="viewer-ui" aria-expanded="false">
-          Enter free look
-        </button>
+    <main id="story">
+      <div id="plate">
+      <section class="chapter" data-slug="i-square-and-circle" data-short="Square, circle" aria-labelledby="t-1">
+        <h2 id="t-1">The square and the circle</h2>
+        <div class="cue" data-at="0">
+          <p class="simple">A square room. A round dome.</p>
+          <p class="scholar">A square room. A round dome.</p>
+        </div>
+        <div class="cue" data-at="0.22">
+          <p class="simple">They don’t fit together. Put the dome on the walls and four corners are left empty.</p>
+          <p class="scholar">They do not meet. Whatever the dome stands on, the corners are left over.</p>
+        </div>
+        <div class="cue" data-at="0.72">
+          <p class="simple">Builders had to turn the square into a circle. The <button type="button" class="term" data-term="muqarnas">muqarnas</button> is one beautiful answer.</p>
+          <p class="scholar">The zone of transition — the gap between the room a builder can make and the dome a builder wants. Everything that follows is its answer.</p>
+        </div>
+      </section>
+      <section class="chapter" data-slug="ii-the-module" data-short="One measure" aria-labelledby="t-2">
+        <h2 id="t-2">One measurement</h2>
+        <div class="cue" data-at="0">
+          <p class="simple">Everything here grows from one length, called the <button type="button" class="term" data-term="miqyas">miqyās</button>. Every <button type="button" class="term" data-term="cell">cell</button> is exactly two of them tall.</p>
+          <p class="scholar">One measure runs through everything that follows: the <button type="button" class="term" data-term="miqyas">miqyās</button>, the base of the largest facet. A cell stands exactly two of it tall.</p>
+        </div>
+        <div class="cue" data-at="0.22">
+          <p class="simple">In 1427 <button type="button" class="term" data-term="kashi">al-Kāshī</button> wrote down how builders drew the curve. Draw a slanted line. Cut it into five equal parts. Swing two of them down to the upright. Then join part of a circle to a straight slope.</p>
+          <p class="scholar">The masons’ recipe, as <button type="button" class="term" data-term="kashi">al-Kāshī</button> wrote it down: strike an oblique at thirty degrees, divide it in five, fold two fifths onto the vertical. A facet, one sixth of a circle, a ramp — nothing else.</p>
+        </div>
+        <div class="cue" data-at="0.575">
+          <p class="sexagesimal" id="numerals">1;43,33,48,40</p>
+          <p class="simple">This number is the <button type="button" class="term" data-term="tadil">taʿdīl</button>. Multiply it by the width of a cell’s flat faces and you know how much surface there is to plaster.</p>
+          <p class="scholar">The <button type="button" class="term" data-term="tadil">taʿdīl</button>: multiply a cell’s facet-bases by this length and you have its surface — the facet counts whole, the tapering roof counts half. The manuscript tables 1;43,33,45,41; the difference enters through al-Kāshī’s facet height, isolated by Dold-Samplonius five centuries later.</p>
+        </div>
+        <div class="cue" data-at="0.81">
+          <p class="simple">Put two of the curves face to face and you get a small arch. Every cell is made from this one shape.</p>
+          <p class="scholar">Two of them, face to face: the niche every cell is cast from. The whole alphabet wears this one curve.</p>
+        </div>
+      </section>
+      <section class="chapter" data-slug="iii-the-alphabet" data-short="Alphabet" aria-labelledby="t-3">
+        <h2 id="t-3">The alphabet</h2>
+        <div class="cue" data-at="0">
+          <p class="simple">The design uses a few shapes again and again, like letters. It starts with two: a square and a leaning diamond, the <button type="button" class="term" data-term="rhombus">rhombus</button>.</p>
+          <p class="scholar">Two seeds, one rib: the square, and the rhombus of its half-turn — forty-five degrees and its complement. Everything else is a division or a remainder.</p>
+        </div>
+        <div class="cue" data-at="0.17">
+          <p class="simple">Cut each one in half to get two triangles. Cut them in other ways to get four more: the jug, the almond, and the pieces left over.</p>
+          <p class="scholar">Bisect each seed for its halves. Cut a quarter octagon from the square’s corner: the jug, and the large biped it leaves behind. Drop perpendiculars inside the rhombus: the almond, and the small biped around it.</p>
+        </div>
+        <div class="cue" data-at="0.54">
+          <p class="simple">That makes eight letters. Some become <button type="button" class="term" data-term="cell">cells</button>, the small hollow niches. The others only connect one cell to the next.</p>
+          <p class="scholar">Eight letters. Six know their apex — the marked corner, its two module sides the curved ones, where the profile rises. The seeds decide theirs only when placed. Cells wear roofs; bipeds only connect.</p>
+        </div>
+        <div class="cue" data-at="0.74">
+          <p class="simple">Now the letters make words. The full drawing has <span data-tally="total">632</span> pieces, but it needs only four of the eight shapes: <span data-tally="squares">248</span> squares, <span data-tally="rhombi">360</span> diamonds, <span data-tally="halfRhombi">16</span> half diamonds and <span data-tally="jugs">8</span> jugs.</p>
+          <p class="scholar">Letters into words: the plate’s own corner, where the readings this site raises begin. The full drawing spells the sky with <span data-tally="total">632</span> letters, yet uses only four of the eight: <span data-tally="squares">248</span> squares, <span data-tally="rhombi">360</span> rhombi, <span data-tally="halfRhombi">16</span> half-rhombi, and <span data-tally="jugs">8</span> jugs paired on the diagonals. No almond, no biped — a word never needs the whole alphabet. That word is next.</p>
+        </div>
+      </section>
+      <section class="chapter" data-slug="iv-the-plan" data-short="Drawing" aria-labelledby="t-4">
+        <h2 id="t-4">The drawing</h2>
+        <div class="cue" data-at="0">
+          <p class="simple">The designer begins with an empty square, a few guide lines and one corner.</p>
+          <p class="scholar">The drawing board again, and the same square field. The master rules the frame, the seams, and the diagonals — and begins in a corner.</p>
+        </div>
+        <div class="cue" data-at="0.2">
+          <p class="simple">One quarter is enough: <span data-tally="quarter">157</span> pieces, drawn from the corner towards the middle. The vault will be built in the same order.</p>
+          <p class="scholar">One quarter is enough to draw: <span data-tally="quarter">157</span> letters, written from the corner in toward the crown — the same order the vault will be built in, because the outermost ring is the lowest tier.</p>
+        </div>
+        <div class="cue" data-at="0.56">
+          <p class="simple">Turn the quarter three times and the pattern fills the square. The real plaster plate, found at <button type="button" class="term" data-term="takht">Takht-i Sulaymān</button> in Iran, shows only one quarter. Builders knew to turn it.</p>
+          <p class="scholar">Symmetry does the rest, a right angle at a time. This is the medium’s own economy: the <button type="button" class="term" data-term="takht">Takht-i Sulaymān</button> plate records only a quarter — the turning was understood.</p>
+        </div>
+        <div class="cue" data-at="0.81">
+          <p class="simple">Four diamonds close the gaps, and the drawing is finished: <span data-tally="total">632</span> pieces. Now it stops being flat.</p>
+          <p class="scholar">Four diamonds stitch the seams no quarter can hold, and the word is whole: <span data-tally="total">632</span> letters. Now it stops being a drawing.</p>
+        </div>
+      </section>
+      <section class="chapter" data-slug="v-the-lift" data-short="First tier" aria-labelledby="t-5">
+        <h2 id="t-5">The first tier</h2>
+        <div class="cue" data-at="0">
+          <p class="simple">This looks like decoration. It is really a building, seen from above.</p>
+          <p class="scholar">This is not a rosette. It is a building, seen from above.</p>
+        </div>
+        <div class="cue" data-at="0.5">
+          <p class="simple">The first <button type="button" class="term" data-term="tier">tier</button> stands up, starting in the corners. Everything above will rest on it.</p>
+          <p class="scholar">The first tier stands. This reading begins in the corners, two cells to a corner — the family Harb proposed for the plate, and the one this site raises.</p>
+        </div>
+      </section>
+      <section class="chapter" data-slug="vi-tier-on-tier" data-short="Tier on tier" aria-labelledby="t-6">
+        <h2 id="t-6">Tier on tier</h2>
+        <div class="cue" data-at="0">
+          <p class="simple">Each ring of cells stands on the ring below. If one cell has nothing to stand on, the whole design fails.</p>
+          <p class="scholar">Each ring stands on the roofs of the ring below. Nothing floats: a cell must land where the tier beneath will carry it, or the whole reading is refused.</p>
+        </div>
+        <div class="cue" data-at="0.4">
+          <p class="simple">Halfway up, the shapes begin to work with the light. Every hollow catches some and hides some.</p>
+          <p class="scholar">Halfway up, the geometry begins doing what it is for: the cells cup the low light, and the vault carves itself into shadow and blade.</p>
+        </div>
+        <div class="cue" data-at="0.74">
+          <p class="simple">After <span data-tally="tiers">17</span> tiers, the top closes to a ring, not a point. The ring was in the drawing all along.</p>
+          <p class="scholar">The crown closes to a ring, not a point — the plan was an annulus all along, <span data-tally="tiers">17</span> tiers to its rim. Stand beneath it: everything the drawing knew is over your head.</p>
+        </div>
+      </section>
+      <section class="chapter" data-slug="vii-the-same-plan-twice" data-short="Two buildings" aria-labelledby="t-7">
+        <h2 id="t-7">One drawing, two buildings</h2>
+        <div class="cue" data-at="0">
+          <p class="simple">Here is one vault made from the drawing. It has <span data-tally="tiers">17</span> tiers.</p>
+          <p class="scholar">A vault stands: one reading of the drawing, seventeen tiers to the crown ring.</p>
+        </div>
+        <div class="cue" data-at="0.36">
+          <p class="simple">Now it sinks back down. The drawing hasn’t changed.</p>
+          <p class="scholar">The vault returns to its plan. The plan holds.</p>
+        </div>
+        <div class="cue" data-at="0.57">
+          <p class="simple">It rises again as a different building. Both are correct. The drawing never told the whole story: the builder had to know the rest.</p>
+          <p class="scholar">It rises again — differently. Same projection, different building, both correct. The drawing does not determine the building, and the master’s knowledge was never fully in the plan.</p>
+        </div>
+      </section>
+      <section class="chapter" data-slug="viii-the-day" data-short="Light" aria-labelledby="t-8">
+        <h2 id="t-8">One day of light</h2>
+        <div class="cue" data-at="0">
+          <p class="simple">From here, nothing moves but the sun.</p>
+          <p class="scholar">Nothing will move now except the sun. Watch what the geometry was for.</p>
+        </div>
+        <div class="cue" data-at="0.34">
+          <p class="simple">Every cell faces its own way. As the sun goes round, each one fills with light and empties again at its own time.</p>
+          <p class="scholar">Each cell is a cup set at its own angle. As the key walks the horizon, every cup fills and empties in its own time — the same plaster, read differently by the hour.</p>
+        </div>
+        <div class="cue" data-at="0.8">
+          <p class="simple">The sun is back where it started. It was the only thing that moved, and no two moments looked the same.</p>
+          <p class="scholar">The sun comes back to where it began. It was the only thing that moved, and nothing looked the same twice.</p>
+        </div>
+      </section>
+      <section class="chapter" data-slug="ix-the-return" data-short="Return" aria-labelledby="t-9">
+        <h2 id="t-9">Back to a point</h2>
+        <div class="cue" data-at="0">
+          <p class="simple">The day ends. Ring by ring, the vault goes back down.</p>
+          <p class="scholar">The ember hour. Ring gives back ring, the way it was raised.</p>
+        </div>
+        <div class="cue" data-at="0.42">
+          <p class="simple">The building becomes the drawing again.</p>
+          <p class="scholar">Down through the tiers, into the plan. The day lowers to ember, and the ink rises back through the warm plaster — the drawing was under the building all along.</p>
+        </div>
+        <div class="cue" data-at="0.72">
+          <p class="simple">The drawing becomes one line, and the line becomes one point. Everything you saw grew from here.</p>
+          <p class="scholar">Into the module. Into the point it was struck from. Everything here grew out of this, and goes back into it. Good night.</p>
+        </div>
+      </section>
+        <fieldset class="level">
+          <legend class="visually-hidden">Text level</legend>
+          <label><input type="radio" name="level" value="simple" checked /><span>Simple English</span></label>
+          <label><input type="radio" name="level" value="scholar" /><span>Scholar</span></label>
+        </fieldset>
       </div>
+    </main>
 
-      <div id="viewer-ui" aria-hidden="true">
-        <button id="viewer-close" type="button" aria-label="Close free-look viewer">close</button>
-        <span id="drag-hint">drag to turn · pinch to zoom</span>
-        <div id="coda-panel">
-          <label for="coda-light">light</label>
-          <input
-            id="coda-light"
-            type="range"
-            min="0"
-            max="360"
-            step="1"
-            value="35"
-            aria-label="Light direction, degrees around the horizon"
-          />
+    <nav id="player" aria-label="Story controls">
+      <button type="button" class="player-button" id="prev" aria-label="Previous chapter"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 5v14L8.5 12zM5 5h2.4v14H5z"/></svg></button>
+      <button type="button" class="player-button" id="play" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" data-icon="play"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" data-icon="pause"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg><span>Play</span>
+      </button>
+      <button type="button" class="player-button" id="next" aria-label="Next chapter"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5v14l9-7zM16.6 5H19v14h-2.4z"/></svg></button>
+      <ol id="segments"></ol>
+      <button type="button" class="player-button" id="chapters-open" aria-haspopup="dialog">
+        <span id="chapters-count">1 of 9</span><b>Chapters</b>
+      </button>
+    </nav>
+
+    <dialog id="chapters" class="sheet" aria-labelledby="chapters-title">
+      <h2 id="chapters-title">Chapters</h2>
+      <ol id="chapters-list"></ol>
+      <button type="button" class="button" data-close>Close</button>
+    </dialog>
+
+    <section id="ending" aria-labelledby="ending-title">
+      <h2 id="ending-title">Now it’s your turn</h2>
+      <p>
+        This one drawing can become four different buildings. Stand under them, cut them open, and
+        find out where they differ.
+      </p>
+      <div class="actions">
+        <button type="button" class="button primary" data-go="explore">Explore the vault</button>
+        <button type="button" class="button" data-go="watch">Watch again</button>
+        <a class="button" href="about.html">Read the history</a>
+      </div>
+    </section>
+
+    <section id="explorer" aria-label="Explore the vault">
+      <p id="explorer-hint">Drag to look around. Tap a cell to learn its name.</p>
+      <div id="split-labels" aria-hidden="true"><span></span><span></span></div>
+      <div id="tools">
+        <div id="tabs" role="group" aria-label="Tools">
+          <button type="button" data-tab="cell" aria-pressed="true">Drawing</button>
+          <button type="button" data-tab="vault" aria-pressed="false">Vault</button>
+          <button type="button" data-tab="view" aria-pressed="false">View</button>
+          <button type="button" data-tab="build" aria-pressed="false">Build</button>
+        </div>
+
+        <div class="tool is-open" data-panel="cell" id="finder">
+          <div id="plan-map"></div>
+          <div id="cell-info" aria-live="polite"></div>
+          <table id="cell-table">
+            <caption class="visually-hidden">This piece in all four vaults</caption>
+            <thead>
+              <tr><th scope="col">Vault 1</th><th scope="col">Vault 2</th><th scope="col">Vault 3</th><th scope="col">Vault 4</th></tr>
+            </thead>
+            <tbody><tr><td><br />&nbsp;</td><td></td><td></td><td></td></tr></tbody>
+          </table>
+        </div>
+
+        <div class="tool" data-panel="vault">
+          <fieldset>
+            <legend>Which vault?</legend>
+            <div class="vault-choices">
+            <label class="vault-choice"><input type="radio" name="vault" value="a" checked /><span><b>1</b><small data-tiers="a">17 tiers</small></span></label>
+            <label class="vault-choice"><input type="radio" name="vault" value="b" /><span><b>2</b><small data-tiers="b">17 tiers</small></span></label>
+            <label class="vault-choice"><input type="radio" name="vault" value="c" /><span><b>3</b><small data-tiers="c">16 tiers</small></span></label>
+            <label class="vault-choice"><input type="radio" name="vault" value="d" /><span><b>4</b><small data-tiers="d">16 tiers</small></span></label>
+            </div>
+          </fieldset>
+          <label class="row" for="compare"
+            >Compare with
+            <select id="compare">
+              <option value="">nothing</option>
+              <option value="a">Vault 1</option>
+              <option value="b">Vault 2</option>
+              <option value="c">Vault 3</option>
+              <option value="d">Vault 4</option>
+            </select></label
+          >
+          <label class="check" id="differences-row" hidden
+            ><input type="checkbox" id="differences" checked /><span></span
+          ></label>
+        </div>
+
+        <div class="tool" data-panel="view">
+          <fieldset>
+            <legend>Where do you stand?</legend>
+            <div class="choices">
+              <label><input type="radio" name="view" value="beneath" checked /><span>Beneath</span></label>
+              <label><input type="radio" name="view" value="outside" /><span>Outside</span></label>
+              <label><input type="radio" name="view" value="above" /><span>Above</span></label>
+            </div>
+          </fieldset>
+          <label class="slider" for="sun"
+            ><span>Move the sun</span><output for="sun" id="sun-out"></output
+            ><input type="range" id="sun" min="0" max="360" step="1" value="300"
+          /></label>
+        </div>
+
+        <div class="tool" data-panel="build">
+          <label class="slider" for="tiers"
+            ><span>Tiers built</span><output for="tiers" id="tiers-out"></output
+            ><input type="range" id="tiers" min="0" max="17" step="1" value="17"
+          /></label>
+          <label class="slider" for="slice"
+            ><span>Cut it open</span><output for="slice" id="slice-out"></output
+            ><input type="range" id="slice" min="0" max="100" step="1" value="0"
+          /></label>
+          <div class="row">
+            <button type="button" class="button" id="build">Build it again</button>
+            <button type="button" class="button" id="save-picture">Save a picture</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <canvas id="dissolve" aria-hidden="true"></canvas>
+    <div id="word" popover="auto" aria-labelledby="word-title">
+      <h3 id="word-title"></h3>
+      <p id="word-say"></p>
+      <p id="word-meaning"></p>
+    </div>
+
+    <div id="tracks" aria-hidden="true">
+      <div class="track" data-act="home" style="--screens: 1"></div>
+      <div class="track runway cut"></div>
+      <div class="track" data-act="i-square-and-circle" style="--screens: 2.3"></div>
+      <div class="track runway cut"></div>
+      <div class="track" data-act="ii-the-module" style="--screens: 2.8"></div>
+      <div class="track runway cut"></div>
+      <div class="track" data-act="iii-the-alphabet" style="--screens: 3.1"></div>
+      <div class="track runway cut"></div>
+      <div class="track" data-act="iv-the-plan" style="--screens: 3.3"></div>
+      <div class="track runway cut"></div>
+      <div class="track" data-act="v-the-lift" style="--screens: 2.6"></div>
+      <div class="track runway"></div>
+      <div class="track" data-act="vi-tier-on-tier" style="--screens: 3.2"></div>
+      <div class="track runway"></div>
+      <div class="track" data-act="vii-the-same-plan-twice" style="--screens: 3.7"></div>
+      <div class="track runway cut"></div>
+      <div class="track" data-act="viii-the-day" style="--screens: 4.2"></div>
+      <div class="track runway"></div>
+      <div class="track" data-act="ix-the-return" style="--screens: 3.1"></div>
+      <div class="track runway cut"></div>
+      <div class="track" data-act="ending" style="--screens: 1.6"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
   </body>
-  <script type="module" src="/src/scroll-main.ts"></script>
 </html>

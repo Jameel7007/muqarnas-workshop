@@ -41,12 +41,6 @@ export interface Scene1Objects {
   readonly wallHeight: number;
 }
 
-export interface Scene1Dom {
-  readonly captionA?: HTMLElement; // a square room, a round dome
-  readonly captionB?: HTMLElement; // they do not meet
-  readonly captionC?: HTMLElement; // the zone of transition
-}
-
 const CIRCLE_SEGMENTS = 96;
 const HATCHES_PER_CORNER = 5;
 
@@ -160,7 +154,7 @@ const CAMERA_PATH: CameraKey[] = [
 /** The key swung across the corner the camera ends on, so its edge splits light. */
 const RAKE_CORNER = { ...LIGHTING.rake, sun: { ...LIGHTING.rake.sun, azimuthDeg: 70 } };
 
-export function createScene1(objects: Scene1Objects, stage: VaultStage, dom: Scene1Dom = {}) {
+export function createScene1(objects: Scene1Objects, stage: VaultStage) {
   const pos = new Vector3();
   const tgt = new Vector3();
   const roomFrame = new Vector3();
@@ -217,16 +211,5 @@ export function createScene1(objects: Scene1Objects, stage: VaultStage, dom: Sce
         ? lerpLighting(LIGHTING.court, RAKE_CORNER, toRake)
         : lerpLighting(LIGHTING.ember, LIGHTING.court, toCourt),
     );
-
-    // captions
-    if (dom.captionA) {
-      dom.captionA.style.opacity = String(span(p, 0.04, 0.1) * (1 - span(p, 0.16, 0.22)));
-    }
-    if (dom.captionB) {
-      dom.captionB.style.opacity = String(span(p, 0.24, 0.3) * (1 - span(p, 0.4, 0.48)));
-    }
-    if (dom.captionC) {
-      dom.captionC.style.opacity = String(span(p, 0.86, 0.94));
-    }
   };
 }

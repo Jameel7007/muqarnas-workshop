@@ -30,12 +30,6 @@ export interface Scene6Parts {
   readonly planLines?: LineSegments;
 }
 
-export interface Scene6Dom {
-  readonly captionA?: HTMLElement; // each ring stands on the last
-  readonly captionB?: HTMLElement; // the cells begin to cup the light
-  readonly captionC?: HTMLElement; // the crown closes to a ring
-}
-
 const smooth = (t: number) => {
   const x = Math.min(Math.max(t, 0), 1);
   return x * x * (3 - 2 * x);
@@ -60,7 +54,7 @@ const HANDOFF: { pos: [number, number, number]; target: [number, number, number]
 /** Scene 7 opens under this hour; the ascent finishes into it. */
 const RAKE_A = LIGHTING.rake;
 
-export function createScene6(parts: Scene6Parts, stage: VaultStage, dom: Scene6Dom = {}) {
+export function createScene6(parts: Scene6Parts, stage: VaultStage) {
   const pos = new Vector3();
   const tgt = new Vector3();
   const frameBounds = new Box3();
@@ -109,16 +103,5 @@ export function createScene6(parts: Scene6Parts, stage: VaultStage, dom: Scene6D
             toCourt,
           ),
     );
-
-    // captions
-    if (dom.captionA) {
-      dom.captionA.style.opacity = String(span(p, 0.04, 0.1) * (1 - span(p, 0.2, 0.28)));
-    }
-    if (dom.captionB) {
-      dom.captionB.style.opacity = String(span(p, 0.42, 0.48) * (1 - span(p, 0.6, 0.68)));
-    }
-    if (dom.captionC) {
-      dom.captionC.style.opacity = String(span(p, 0.82, 0.9) * (1 - span(p, 0.94, 0.99)));
-    }
   };
 }

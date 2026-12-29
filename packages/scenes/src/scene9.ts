@@ -7,9 +7,10 @@ import {
   Vector3,
   type LineBasicMaterial,
   type LineSegments,
+  type Material,
 } from 'three';
 import { LIGHTING, lerpLighting, type VaultStage } from '@muqarnas/render';
-import { fitCameraToBox, sampleCameraPath, type CameraKey } from './camera.js';
+import { PLAN_VIEW, fitCameraToBox, sampleCameraPath, type CameraKey } from './camera.js';
 import { cascadeTiers, type RisingVaultRig } from './rig.js';
 import { inkLines, inkOpacity, span } from './ink.js';
 
@@ -34,6 +35,8 @@ export interface Scene9Parts {
   readonly rig: RisingVaultRig;
   /** The plate drawing, returning as the light leaves. */
   readonly planLines: LineSegments;
+  /** Faded out once the ink has returned; without it the dark slab stays. */
+  readonly plaster?: Material;
 }
 
 export interface Scene9Objects {
@@ -41,12 +44,6 @@ export interface Scene9Objects {
   readonly strokeGroup: Group;
   readonly stroke: LineSegments;
   readonly point: Mesh;
-}
-
-export interface Scene9Dom {
-  readonly captionA?: HTMLElement; // the ember hour
-  readonly captionB?: HTMLElement; // into the plan
-  readonly captionC?: HTMLElement; // into the module, into the point
 }
 
 /**
@@ -79,8 +76,8 @@ export function returnDescent(p: number): number {
 const CAMERA_PATH: CameraKey[] = [
   { at: 0.0, pos: [0.5, -2.5, -16], target: [0, 0, 20] }, // scene 8's stance, kept
   { at: 0.3, pos: [26, -20, 17], target: [0, 0, 9] }, // stepping out for the last time
-  { at: 0.68, pos: [0, -7, 58], target: [0, 0, 0] }, // the site's first frame
-  { at: 1.0, pos: [0, -7, 58], target: [0, 0, 0] },
+  { at: 0.68, ...PLAN_VIEW }, // the drawing again
+  { at: 1.0, ...PLAN_VIEW },
 ];
 
 /** Scene 8 ends at the rake's returned hour; the ember takes over from it. */
@@ -90,12 +87,13 @@ export function createScene9(
   parts: Scene9Parts,
   objects: Scene9Objects,
   stage: VaultStage,
-  dom: Scene9Dom = {},
 ) {
   const pos = new Vector3();
   const tgt = new Vector3();
   parts.rig.geometry.computeBoundingBox();
   const frameBounds = parts.rig.geometry.boundingBox?.clone() ?? new Box3();
+
+  const height = frameBounds.max.z;
 
   return (p: number): void => {
     // down through the tiers
@@ -113,6 +111,14 @@ export function createScene9(
     m.opacity = 0.9 * span(p, 0.5, 0.66) * (1 - span(p, 0.74, 0.84));
     parts.planLines.visible = m.opacity > 0.01;
 
+    // the plaster has done its work: once the ink is back, it lets go
+    if (parts.plaster) {
+      const left = 1 - span(p, 0.64, 0.74);
+      parts.plaster.transparent = left < 1;
+      parts.plaster.opacity = left;
+      parts.plaster.visible = left > 0;
+    }
+
     // into the module, into the point: the stroke contracts and hands
     // itself to the dot that holds
     inkOpacity(objects.stroke, 0.95 * span(p, 0.72, 0.8) * (1 - span(p, 0.9, 0.96)));
@@ -124,19 +130,9 @@ export function createScene9(
     // camera
     sampleCameraPath(CAMERA_PATH, p, pos, tgt);
     stage.camera.position.copy(pos);
+    frameBounds.max.z = height * (1 - (1 - returnDescent(p)) ** 3);
     fitCameraToBox(stage.camera, tgt, frameBounds);
     stage.controls.target.copy(tgt);
     stage.controls.update();
-
-    // captions
-    if (dom.captionA) {
-      dom.captionA.style.opacity = String(span(p, 0.04, 0.1) * (1 - span(p, 0.18, 0.24)));
-    }
-    if (dom.captionB) {
-      dom.captionB.style.opacity = String(span(p, 0.5, 0.58) * (1 - span(p, 0.7, 0.76)));
-    }
-    if (dom.captionC) {
-      dom.captionC.style.opacity = String(span(p, 0.86, 0.94));
-    }
   };
 }

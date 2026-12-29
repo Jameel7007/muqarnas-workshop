@@ -1,4 +1,4 @@
-import './style.css';
+import './styles/inspect.css';
 import { Iso, takhtPlateFull, type Pt } from '@muqarnas/plan';
 import { enumerateAssignments, liftVault } from '@muqarnas/lift';
 import {

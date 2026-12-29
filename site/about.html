@@ -2,134 +2,47 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a1129" />
     <meta
       name="description"
       content="How this muqarnas was made: al-Kāshī's method, the Takht-i Sulaymān plate, exact arithmetic, and one module."
     />
-    <title>Muqarnas — about</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap"
-    />
-    <style>
-      :root {
-        --bg: #14120e;
-        --ink: #e8e2d5;
-        --dim: #9a917d;
-        --accent: #b7a97f;
-        --glaze: #57b3aa;
-      }
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-      body {
-        background: var(--bg);
-        color: var(--ink);
-        font-family: 'Cormorant Garamond', Georgia, serif;
-        font-size: 1.22rem;
-        line-height: 1.72;
-        padding: 7rem 1.6rem 9rem;
-      }
-      main {
-        max-width: 40rem;
-        margin: 0 auto;
-      }
-      h1 {
-        font-weight: 600;
-        font-size: 2.2rem;
-        letter-spacing: 0.3em;
-        text-transform: uppercase;
-        margin-left: 0.3em;
-        text-align: center;
-      }
-      .sub {
-        display: block;
-        text-align: center;
-        font-family: Georgia, serif;
-        font-size: 0.68rem;
-        letter-spacing: 0.42em;
-        text-transform: uppercase;
-        color: var(--accent);
-        margin: 1rem 0 4.5rem 0.42em;
-      }
-      h2 {
-        font-family: Georgia, serif;
-        font-weight: 400;
-        font-size: 0.72rem;
-        letter-spacing: 0.5em;
-        text-transform: uppercase;
-        color: var(--accent);
-        margin: 3.6rem 0 1.1rem 0;
-      }
-      p {
-        margin-bottom: 1.05rem;
-      }
-      em {
-        font-style: italic;
-      }
-      .glz {
-        color: var(--glaze);
-      }
-      ul {
-        list-style: none;
-        margin-bottom: 1.05rem;
-      }
-      li {
-        padding-left: 1.3rem;
-        text-indent: -1.3rem;
-        margin-bottom: 0.55rem;
-      }
-      li::before {
-        content: '—';
-        color: var(--accent);
-        padding-right: 0.55rem;
-      }
-      .num {
-        font-variant-numeric: tabular-nums;
-        color: var(--accent);
-      }
-      a {
-        color: var(--ink);
-        text-decoration: underline;
-        text-decoration-color: var(--accent);
-        text-underline-offset: 0.22em;
-      }
-      a:hover {
-        color: var(--accent);
-      }
-      .back {
-        display: block;
-        text-align: center;
-        margin-top: 5rem;
-        font-family: Georgia, serif;
-        font-size: 0.7rem;
-        letter-spacing: 0.42em;
-        text-transform: uppercase;
-        text-decoration: none;
-        color: var(--dim);
-      }
-      .back:hover {
-        color: var(--accent);
-      }
-      .rule {
-        width: 5rem;
-        height: 1px;
-        background: var(--accent);
-        opacity: 0.5;
-        margin: 3.4rem auto 0;
-      }
-    </style>
+    <title>About the muqarnas</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles/about.css" />
   </head>
   <body>
+    <header id="topbar">
+      <a class="brand" href="./">Muqarnas</a>
+      <nav aria-label="Main">
+        <a href="./#story">Story</a>
+        <a href="./#explore">Explore</a>
+        <a href="about.html" aria-current="page">About</a>
+      </nav>
+    </header>
     <main>
-      <h1>Muqarnas</h1>
-      <span class="sub">the vault from its plan</span>
+      <h1>About the muqarnas</h1>
 
+      <section class="short" aria-labelledby="short-title">
+        <h2 id="short-title">The short version, in simple English</h2>
+        <p>
+          A muqarnas is a ceiling made of many small hollow shapes, stacked in rows. This one is
+          known only from a drawing. Someone cut the drawing into a plaster plate about 750 years
+          ago, and the plate was found in the ruins of a palace in Iran.
+        </p>
+        <p>
+          The drawing shows the ceiling from below, but it does not say how high each piece sits.
+          So a computer tried every way of stacking the pieces that follows the builders’ rules
+          for this kind of vault. It found four. All four are here, and you can walk around them.
+        </p>
+        <p>
+          Nobody knows if the ceiling was ever built. The shapes come from the drawing. The colours
+          are a careful guess, based on tiles found in the same palace.
+        </p>
+      </section>
+
+      <h2 class="first">The full account</h2>
       <p>
         A muqarnas is the stalactite vault of Islamic architecture: tiers of small carved
         cells, corbelled ring over ring, that turn a dome's underside into stepped
@@ -221,6 +134,13 @@
         drawing and raises a different building out of it, because at height zero both
         <em>are</em> the drawing. The master's knowledge was never fully in the plan.
       </p>
+      <p>
+        The <a href="./#explore">explorer</a> holds all four completions, and lets you stand
+        two of them side by side with their differing pieces marked. It counts tiers as
+        levels of pieces actually standing, which gives seventeen, seventeen, sixteen and
+        sixteen. The seventeen and eighteen above count one level further where the rim of
+        the crown climbs past its topmost piece, as the published tier counts do.
+      </p>
 
       <h2>The light and the colour</h2>
       <p>
@@ -228,7 +148,7 @@
         bounces up warm from the court and rakes in low through the opening. The whole
         lighting of the piece is three fixed states of that language, and its eighth
         scene moves nothing but the sun. The cells' curved canopy wears a
-        <span class="glz">fired turquoise wash</span> that sinks toward cobalt in its
+        fired turquoise wash that sinks toward cobalt in its
         depths. This polychromy is an interpretation, not a record: what survives of
         Takht-i Sulaymān's decoration is glazed and lustre-painted tilework
         elsewhere in the palace, and how this vault's cells were finished — if the
@@ -259,16 +179,21 @@
       <h2>Colophon</h2>
       <p>
         TypeScript throughout; exact rational arithmetic over ℚ(√2) with bigint
-        fractions; the tier solver and the lift are pure geometry with
-        <span class="num">184</span> tests; rendering is three.js WebGPU with TSL node
-        materials, per-vertex occlusion baked against the real geometry, and GSAP
-        ScrollTrigger under a Lenis scroll. The sister piece is
-        <a href="https://jameel7007.github.io/from-the-point-site/">From the Point</a> —
-        this site ends where that one begins.
+        fractions; the tier solver and the lift are pure geometry, covered by automated
+        tests; rendering is three.js WebGPU with TSL node materials, per-vertex occlusion
+        baked against the real geometry, and GSAP ScrollTrigger under a Lenis scroll. The
+        type is Markazi Text, drawn as one family for Arabic and Latin, with Readex Pro.
+        This edition grew out of
+        <a href="https://jameel7007.github.io/muqarnas/">Muqarnas: the vault from its
+        plan</a>. The sister piece is
+        <a href="https://jameel7007.github.io/from-the-point-site/">From the Point</a>:
+        this story ends where that one begins.
       </p>
 
-      <div class="rule"></div>
-      <a class="back" href="./">↑ return to the vault</a>
+      <p class="actions">
+        <a class="button primary" href="./#explore">Explore the vault</a>
+        <a class="button" href="./#read">Read the story as text</a>
+      </p>
     </main>
   </body>
 </html>

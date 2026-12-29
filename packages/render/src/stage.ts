@@ -9,7 +9,33 @@ import { LIGHTING, sunOffset, type LightingState } from './lighting.js';
  * The default view of a muqarnas is from below and close — the camera
  * stands under the vault looking up, not orbiting a museum object.
  * Z is up throughout, in modules.
+ *
+ * The canvas is transparent. The sky behind the vault is the page's own CSS,
+ * so it is exactly one colour everywhere and the exposure ramps that the
+ * lighting plays on plaster can never tint it.
  */
+
+/** Pixels of the canvas that interface panels cover, per side. */
+export interface StageInsets {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
+/** Two sets of objects shown next to each other through one shared camera. */
+export interface StageSplit {
+  readonly first: readonly THREE.Object3D[];
+  readonly second: readonly THREE.Object3D[];
+}
+
+/** One rendered region of the canvas, in CSS pixels from the top left. */
+export interface StageRegion {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
 
 export interface VaultStage {
   readonly renderer: THREE.WebGPURenderer;
@@ -28,13 +54,41 @@ export interface VaultStage {
   captureFrame(target: HTMLCanvasElement, onDone?: () => void): void;
   /** Reapply responsive scene framing after the projection has changed. */
   onResize(listener: () => void): () => void;
+  /**
+   * Tell the camera which edges are covered by panels. The picture is then
+   * centred in, and framed for, the part of the canvas that stays visible.
+   */
+  setInsets(insets: Partial<StageInsets>): void;
+  /** Show two vaults next to each other, or pass null for one full view. */
+  setSplit(split: StageSplit | null): void;
+  /** The regions being rendered: one, or two while split. */
+  regions(): readonly StageRegion[];
+  /** Everything added here can be cut open by `setSlice`. */
+  readonly sliceable: THREE.Group;
+  /** Cut away everything on the viewer's side of a plane; null closes it. */
+  setSlice(plane: THREE.Plane | null): void;
   /** 'webgpu' or 'webgl2' after init */
   readonly backend: string;
   dispose(): void;
 }
 
-export async function createVaultStage(container: HTMLElement): Promise<VaultStage> {
-  const renderer = new THREE.WebGPURenderer({ antialias: true });
+export interface VaultStageOptions {
+  /** Skip WebGPU. For a second try after its device was lost. */
+  readonly forceWebGL?: boolean;
+  /** The graphics device has gone; nothing will be drawn from now on. */
+  readonly onLost?: () => void;
+}
+
+export async function createVaultStage(
+  container: HTMLElement,
+  { forceWebGL = false, onLost }: VaultStageOptions = {},
+): Promise<VaultStage> {
+  const renderer = new THREE.WebGPURenderer({ antialias: true, alpha: true, forceWebGL });
+  const report = renderer.onDeviceLost.bind(renderer);
+  renderer.onDeviceLost = (info) => {
+    report(info);
+    onLost?.();
+  };
   await renderer.init();
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = THREE.AgXToneMapping;
@@ -43,9 +97,9 @@ export async function createVaultStage(container: HTMLElement): Promise<VaultSta
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
   renderer.domElement.style.display = 'block';
+  renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x14120e);
 
   const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 500);
   camera.up.set(0, 0, 1);
@@ -116,6 +170,13 @@ export async function createVaultStage(container: HTMLElement): Promise<VaultSta
   const group = new THREE.Group();
   scene.add(group);
 
+  // a cut vault still casts its whole shadow: slicing shows you the inside
+  // of the building, it does not change the light that falls in it
+  const sliceable = new THREE.ClippingGroup();
+  sliceable.clipShadows = false;
+  sliceable.enabled = false;
+  scene.add(sliceable);
+
   const setView = (preset: 'beneath' | 'profile') => {
     if (preset === 'beneath') {
       camera.position.set(4, -11, -17);
@@ -128,39 +189,105 @@ export async function createVaultStage(container: HTMLElement): Promise<VaultSta
   };
   setView('beneath');
 
-  // scenes are framed for a wide stage: on narrower windows, widen the
-  // vertical fov so the HORIZONTAL field stays what the framing assumed —
-  // compositions shrink instead of falling off the sides
+  // Scenes are framed for a wide stage. On narrower windows the vertical fov
+  // widens so the HORIZONTAL field stays what the framing assumed, and
+  // compositions shrink instead of falling off the sides. "The stage" here
+  // means the part of the canvas no panel covers: `safe` hands that fraction
+  // to the framing helpers in @muqarnas/scenes, and the view offset slides
+  // the picture's centre into the middle of it.
   const BASE_FOV = 44;
   const BASE_ASPECT = 16 / 9;
+  const MAX_FOV = 78;
   const resizeListeners = new Set<() => void>();
-  const resize = () => {
+  let insets: StageInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+  let split: StageSplit | null = null;
+  let regions: StageRegion[] = [];
+
+  const layout = () => {
     const w = container.clientWidth;
     const h = container.clientHeight;
     if (w === 0 || h === 0) return;
     renderer.setSize(w, h, false);
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
-    camera.aspect = w / h;
-    if (camera.aspect >= BASE_ASPECT) {
-      camera.fov = BASE_FOV;
+
+    const freeW = Math.max(80, w - insets.left - insets.right);
+    const freeH = Math.max(80, h - insets.top - insets.bottom);
+
+    if (split) {
+      const beside = freeW >= freeH;
+      const rw = beside ? freeW / 2 : freeW;
+      const rh = beside ? freeH : freeH / 2;
+      regions = [
+        { x: insets.left, y: insets.top, width: rw, height: rh },
+        {
+          x: insets.left + (beside ? rw : 0),
+          y: insets.top + (beside ? 0 : rh),
+          width: rw,
+          height: rh,
+        },
+      ];
+      camera.clearViewOffset();
+      camera.aspect = rw / rh;
+      camera.fov = framedFov(camera.aspect);
+      camera.userData.safe = { x: 1, y: 1 };
     } else {
-      const wide =
-        (2 * Math.atan(Math.tan((BASE_FOV * Math.PI) / 360) * (BASE_ASPECT / camera.aspect)) * 180) /
-        Math.PI;
-      camera.fov = Math.min(wide, 78);
+      regions = [{ x: 0, y: 0, width: w, height: h }];
+      const sx = freeW / w;
+      const sy = freeH / h;
+      camera.aspect = w / h;
+      const free = Math.tan((framedFov(freeW / freeH) * Math.PI) / 360);
+      camera.fov = Math.min((2 * Math.atan(free / sy) * 180) / Math.PI, MAX_FOV);
+      camera.userData.safe = { x: sx, y: sy };
+      const dx = (insets.right - insets.left) / 2;
+      const dy = (insets.bottom - insets.top) / 2;
+      if (dx === 0 && dy === 0) camera.clearViewOffset();
+      else camera.setViewOffset(w, h, dx, dy, w, h);
     }
     camera.updateProjectionMatrix();
     for (const listener of resizeListeners) listener();
   };
-  const observer = new ResizeObserver(resize);
+
+  const framedFov = (aspect: number) => {
+    if (aspect >= BASE_ASPECT) return BASE_FOV;
+    const half = Math.tan((BASE_FOV * Math.PI) / 360) * (BASE_ASPECT / aspect);
+    return Math.min((2 * Math.atan(half) * 180) / Math.PI, MAX_FOV);
+  };
+
+  const observer = new ResizeObserver(layout);
   observer.observe(container);
-  resize();
+  layout();
+
+  const renderSplit = (pair: StageSplit) => {
+    const canvasH = container.clientHeight;
+    renderer.setScissorTest(true);
+    const sides = [pair.first, pair.second];
+    const hidden = [...pair.first, ...pair.second].filter((o) => o.visible);
+    sides.forEach((side, i) => {
+      for (const o of hidden) o.visible = side.includes(o);
+      const r = regions[i]!;
+      renderer.setViewport(r.x, r.y, r.width, r.height);
+      renderer.setScissor(r.x, r.y, r.width, r.height);
+      // three r180 refreshes a shadow map once per animation frame, so the
+      // second vault would wear the first one's shadows. Stepping the node
+      // frame between the two passes lets each building cast its own.
+      if (i > 0) {
+        (
+          renderer as unknown as { _nodes?: { nodeFrame?: { update?: () => void } } }
+        )._nodes?.nodeFrame?.update?.();
+      }
+      renderer.render(scene, camera);
+    });
+    for (const o of hidden) o.visible = true;
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, container.clientWidth, canvasH);
+  };
 
   const pendingCaptures: Array<{ target: HTMLCanvasElement; onDone?: () => void }> = [];
   renderer.setAnimationLoop(() => {
     controls.update();
-    renderer.render(scene, camera);
+    if (split) renderSplit(split);
+    else renderer.render(scene, camera);
     while (pendingCaptures.length) {
       const { target, onDone } = pendingCaptures.shift()!;
       try {
@@ -168,11 +295,8 @@ export async function createVaultStage(container: HTMLElement): Promise<VaultSta
         target.height = renderer.domElement.height;
         target.getContext('2d')?.drawImage(renderer.domElement, 0, 0);
       } catch {
-        const ctx = target.getContext('2d');
-        if (ctx) {
-          ctx.fillStyle = '#14120e';
-          ctx.fillRect(0, 0, target.width, target.height);
-        }
+        // the target keeps whatever backdrop its own CSS gives it
+        target.getContext('2d')?.clearRect(0, 0, target.width, target.height);
       }
       onDone?.();
     }
@@ -205,6 +329,29 @@ export async function createVaultStage(container: HTMLElement): Promise<VaultSta
     onResize(listener) {
       resizeListeners.add(listener);
       return () => resizeListeners.delete(listener);
+    },
+    setInsets(next) {
+      const merged = { ...insets, ...next };
+      if (
+        merged.top === insets.top &&
+        merged.right === insets.right &&
+        merged.bottom === insets.bottom &&
+        merged.left === insets.left
+      ) {
+        return;
+      }
+      insets = merged;
+      layout();
+    },
+    setSplit(next) {
+      split = next;
+      layout();
+    },
+    regions: () => regions,
+    sliceable,
+    setSlice(plane) {
+      sliceable.clippingPlanes = plane ? [plane] : [];
+      sliceable.enabled = plane !== null;
     },
     dispose() {
       observer.disconnect();

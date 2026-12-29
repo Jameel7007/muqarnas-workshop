@@ -1,7 +1,7 @@
-import { Group, Vector3, type LineSegments } from 'three';
+import { Box3, Group, Vector3, type LineSegments } from 'three';
 import { COEFFICIENT_PER_MODULE, kashiProfile, type KashiProfile } from '@muqarnas/plan';
 import { LIGHTING, type VaultStage } from '@muqarnas/render';
-import { sampleCameraPath, type CameraKey } from './camera.js';
+import { frameBox, lerpBox } from './camera.js';
 import { drawOn, hairlineWeight, inkLines, inkOpacity, span } from './ink.js';
 
 /**
@@ -42,10 +42,6 @@ export interface Scene2Objects {
 }
 
 export interface Scene2Dom {
-  readonly captionA?: HTMLElement; // the miqyās
-  readonly captionB?: HTMLElement; // the recipe
-  readonly captionC?: HTMLElement; // the taʿdīl, with live digits
-  readonly captionD?: HTMLElement; // two of them, face to face
   /** The counter inside caption C whose text runs to the taʿdīl. */
   readonly numerals?: HTMLElement;
 }
@@ -187,21 +183,15 @@ export function makeScene2Objects(): Scene2Objects {
 
 // targets sit low on the drawing so the figure rides high in frame and the
 // caption band along the bottom stays clear at any window aspect
-const CAMERA_PATH: CameraKey[] = [
-  { at: 0.0, pos: [0.5, -5.4, 0.9], target: [0.5, 0, 0.9] }, // facing the wall of drawing
-  { at: 0.56, pos: [0.5, -5.4, 0.9], target: [0.5, 0, 0.9] }, // held through the recipe
-  // the count adds a tall caption block beneath the drawing, so this key
-  // aims low and stands back: the figure lives in the upper half on even
-  // the shortest windows
-  { at: 0.64, pos: [0.45, -6.2, 0.3], target: [0.45, 0, 0.3] },
-  { at: 0.78, pos: [0.45, -6.2, 0.3], target: [0.45, 0, 0.3] },
-  { at: 0.94, pos: [1.0, -6.4, 0.92], target: [1.0, 0, 0.92] }, // back, centred on the pair
-  { at: 1.0, pos: [1.0, -6.4, 0.92], target: [1.0, 0, 0.92] },
-];
+/** One frame, two squares tall; then the pair of them face to face. */
+const ONE = new Box3(new Vector3(0, 0, 0), new Vector3(1, 0, 2));
+const PAIR = new Box3(new Vector3(0, 0, 0), new Vector3(2, 0, 2));
+/** An elevation: the reader stands square to the wall of drawing. */
+const FACING = new Vector3(0, -1, 0);
 
 export function createScene2(objects: Scene2Objects, stage: VaultStage, dom: Scene2Dom = {}) {
-  const pos = new Vector3();
   const tgt = new Vector3();
+  const frame = new Box3();
   const { profile } = objects;
   const totalLength = profile.factor + profile.curveLength;
 
@@ -242,28 +232,13 @@ export function createScene2(objects: Scene2Objects, stage: VaultStage, dom: Sce
     drawOn(objects.mirror, span(p, 0.82, 0.92));
     inkOpacity(objects.frame, 0.6 - 0.38 * span(p, 0.82, 0.9));
 
-    // camera: an elevation, held; a lean; a step back
-    sampleCameraPath(CAMERA_PATH, p, pos, tgt);
-    stage.camera.position.copy(pos);
+    // camera: an elevation, held; it opens only to let the second half in
+    frameBox(stage.camera, tgt, lerpBox(ONE, PAIR, span(p, 0.78, 0.9), frame), FACING);
     stage.controls.target.copy(tgt);
     stage.controls.update();
 
     // ink needs no instrument; the room stays at its late light
     stage.applyLighting(LIGHTING.ember);
-
-    // captions
-    if (dom.captionA) {
-      dom.captionA.style.opacity = String(span(p, 0.03, 0.09) * (1 - span(p, 0.17, 0.23)));
-    }
-    if (dom.captionB) {
-      dom.captionB.style.opacity = String(span(p, 0.24, 0.3) * (1 - span(p, 0.5, 0.56)));
-    }
-    if (dom.captionC) {
-      dom.captionC.style.opacity = String(span(p, 0.58, 0.64) * (1 - span(p, 0.82, 0.88)));
-    }
-    if (dom.captionD) {
-      dom.captionD.style.opacity = String(span(p, 0.9, 0.97));
-    }
   };
 }
 

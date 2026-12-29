@@ -24,12 +24,6 @@ export interface Scene8Parts {
   readonly rig: RisingVaultRig;
 }
 
-export interface Scene8Dom {
-  readonly captionA?: HTMLElement; // nothing will move but the sun
-  readonly captionB?: HTMLElement; // each cell a cup at its own angle
-  readonly captionC?: HTMLElement; // it returns; nothing looked the same twice
-}
-
 const span = (p: number, a: number, b: number) => smooth((p - a) / (b - a));
 
 /** Scene 7 hands over at RAKE_B's hour; the day leaves it and returns to it. */
@@ -101,7 +95,7 @@ const smoothstep = (t: number) => {
   return x * x * (3 - 2 * x);
 };
 
-export function createScene8(parts: Scene8Parts, stage: VaultStage, dom: Scene8Dom = {}) {
+export function createScene8(parts: Scene8Parts, stage: VaultStage) {
   const frameBounds = new Box3();
 
   return (p: number): void => {
@@ -123,15 +117,5 @@ export function createScene8(parts: Scene8Parts, stage: VaultStage, dom: Scene8D
 
     const toDay = smoothstep((p - 0.005) / 0.05);
     stage.applyLighting(toDay >= 1 ? dayState(p) : lerpLighting(HANDOFF, dayState(p), toDay));
-
-    if (dom.captionA) {
-      dom.captionA.style.opacity = String(span(p, 0.03, 0.09) * (1 - span(p, 0.15, 0.21)));
-    }
-    if (dom.captionB) {
-      dom.captionB.style.opacity = String(span(p, 0.44, 0.5) * (1 - span(p, 0.6, 0.66)));
-    }
-    if (dom.captionC) {
-      dom.captionC.style.opacity = String(span(p, 0.9, 0.96));
-    }
   };
 }

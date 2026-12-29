@@ -1,0 +1,161 @@
+@import '@fontsource-variable/markazi-text';
+@import '@fontsource-variable/readex-pro';
+
+/*
+ * The palette is the building's own material.
+ *
+ *   lajvard  the cobalt of the palace's tiles; here it is the evening sky
+ *   gypsum   the plaster plate the drawing was cut into; every panel is one
+ *   ink      the cut line on that plate; all text on gypsum
+ *   firuza   turquoise glaze; what you can press or are pressing
+ *   leaf     gold leaf; what you have chosen, and nothing else
+ *
+ * Markazi Text was drawn as one family for Arabic and Latin, so مقرنص and
+ * its English spelling share a hand. Readex Pro is a typeface made for
+ * reading fluency, and it speaks both scripts too.
+ */
+:root {
+  --lajvard: #10193a;
+  --night: #0a1129;
+  --dusk: #1b2857;
+  --gypsum: #e6e4dc;
+  --gypsum-shade: #d3d1c7;
+  --ink: #17203f;
+  --ink-soft: #4b5372;
+  --mist: #b4bbd6;
+  --firuza: #48c9bb;
+  --leaf: #e6b450;
+
+  /* Panels that lie over the canvas are a hair short of solid. Chrome skips
+     drawing whatever a solid element hides, and for a transparent WebGL
+     canvas it can skip the mirror image of that strip instead: a solid panel
+     at the bottom of a phone cut the top off the vault. */
+  --panel: rgb(230 228 220 / 0.99);
+  --panel-night: rgb(10 17 41 / 0.99);
+
+  --title: 'Markazi Text Variable', 'Times New Roman', serif;
+  --text: 'Readex Pro Variable', system-ui, sans-serif;
+
+  --bar: 3.5rem;
+  --player: 4.25rem;
+  --edge: clamp(1rem, 3vw, 2.5rem);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--lajvard);
+  color: var(--gypsum);
+  font-family: var(--text);
+  font-size: 100%;
+  font-weight: 330;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--title);
+  font-weight: 560;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+select,
+label:has(input) {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--firuza);
+  outline-offset: 2px;
+}
+
+.icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: currentColor;
+  flex: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* on the open sky a button is an outline; the main one is a plaster plate */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.55rem 1.25rem;
+  border: 1.5px solid currentColor;
+  background: none;
+  font-weight: 460;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color 0.18s,
+    border-color 0.18s,
+    color 0.18s;
+}
+
+.button:hover {
+  border-color: var(--firuza);
+  background: var(--firuza);
+  color: var(--night);
+}
+
+.button.primary {
+  border-color: var(--gypsum);
+  background: var(--gypsum);
+  color: var(--ink);
+}
+
+.button.primary:hover {
+  border-color: var(--firuza);
+  background: var(--firuza);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

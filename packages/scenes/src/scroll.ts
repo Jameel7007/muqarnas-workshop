@@ -70,7 +70,10 @@ export function bindCutDissolve(
   overlay: HTMLCanvasElement,
   capture: (target: HTMLCanvasElement, onDone: () => void) => void,
 ): ScrollTrigger {
-  const fade = () => window.innerHeight * 0.3;
+  // half the length it had when the tracks were twice as tall: scenes hold
+  // their opening stance for a fixed share of their track, so the melt has to
+  // shrink with it or two moving pictures would lie over each other
+  const fade = () => window.innerHeight * 0.15;
   let shown = false;
   let captured = false;
 

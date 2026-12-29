@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
 
-export default defineConfig(({ command }) => ({
-  // the site deploys at jameel7007.github.io/muqarnas/
-  base: command === 'build' ? '/muqarnas/' : '/',
+export default defineConfig({
+  // relative, so the built site works under any address: a repository page,
+  // a domain of its own, or `npm run preview`
+  base: './',
   build: {
     rollupOptions: {
       input: {
@@ -14,4 +15,4 @@ export default defineConfig(({ command }) => ({
       },
     },
   },
-}));
+});

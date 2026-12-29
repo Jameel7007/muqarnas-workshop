@@ -19,5 +19,11 @@ export {
   type BakedReading,
 } from './baked.js';
 export { plasterMaterial, type PlasterOptions } from './plaster.js';
-export { createVaultStage, type VaultStage } from './stage.js';
+export {
+  createVaultStage,
+  type StageInsets,
+  type StageRegion,
+  type StageSplit,
+  type VaultStage,
+} from './stage.js';
 export { LIGHTING, lerpLighting, sunOffset, type LightingState } from './lighting.js';

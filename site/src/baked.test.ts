@@ -11,7 +11,18 @@ import {
   vaultToGeometry,
   withPaintAttribute,
 } from '@muqarnas/render';
-import { LIFT_OPTS, PLATE_SYMMETRIES, PREBAKE_PARAMS, RECIPE_HASH, pickReadings } from './recipe.js';
+import {
+  BAKED_FILES,
+  FACES_FILE,
+  LIFT_OPTS,
+  PLATE_SYMMETRIES,
+  PREBAKE_PARAMS,
+  READING_KEYS,
+  RECIPE_HASH,
+  faceRows,
+  pickReadings,
+  type FacesFile,
+} from './recipe.js';
 
 /**
  * The baked assets ARE the vault the visitor sees, so they are held to
@@ -46,6 +57,25 @@ describe('pre-baked vault assets', () => {
     expect(b.welded.getAttribute('position').array).not.toEqual(
       a.welded.getAttribute('position').array,
     );
+  });
+
+  it('ships four different buildings, and the cell table matches each of them', () => {
+    const table = JSON.parse(readFileSync(join(pub, FACES_FILE), 'utf8')) as FacesFile;
+    expect(table.hash).toBe(RECIPE_HASH);
+    const plan = takhtPlateFull();
+    const report = enumerateAssignments(plan, { maxFreeOrbits: 20, symmetries: PLATE_SYMMETRIES });
+    const picked = pickReadings(report.solutions);
+    expect(new Set(READING_KEYS.map((k) => picked[k])).size).toBe(4);
+
+    for (const key of READING_KEYS) {
+      const baked = decodeBakedReading(load(BAKED_FILES[key]), RECIPE_HASH)!;
+      expect(baked).not.toBeNull();
+      const { faces, tiers } = table.readings[key];
+      expect(faces).toEqual(faceRows(picked[key]));
+      expect(tiers).toBe(Math.max(...baked.tris.map((t) => t.tier ?? 0)));
+      // every triangle a visitor can tap leads to a row of the table
+      for (const t of baked.tris) expect(t.cell).toBeLessThan(faces.length);
+    }
   });
 
   it('reading A is bitwise identical to a fresh run of the pipeline', async () => {

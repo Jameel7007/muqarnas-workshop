@@ -1,33 +1,48 @@
-<h1 align="center">Muqarnas</h1>
+<h1 align="center">Muqarnas workshop</h1>
 
-<p align="center"><strong>The vault from its plan</strong></p>
-
-<p align="center">
-  <a href="https://github.com/Jameel7007/muqarnas/actions/workflows/ci.yml"><img src="https://github.com/Jameel7007/muqarnas/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-blue.svg" alt="Code: MIT" /></a>
-  <a href="LICENSE-CONTENT"><img src="https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey.svg" alt="Content: CC BY 4.0" /></a>
-  <a href="CITATION.cff"><img src="https://img.shields.io/badge/cite-CITATION.cff-green.svg" alt="Citation file" /></a>
-</p>
+<p align="center"><strong>Stand under a vault raised from a 750-year-old drawing. Watch it being built, then take it apart.</strong></p>
 
 <p align="center">
-  A computational reconstruction of a thirteenth-century muqarnas vault from its
-  two-dimensional plan.
+  <img src="docs/media/opening.jpg" alt="The opening: looking straight up into a glazed muqarnas vault, with two buttons, Watch the story and Explore the vault" width="1200" />
 </p>
 
-<p align="center">
-  <a href="https://jameel7007.github.io/muqarnas/"><strong>Experience the reconstruction →</strong></a>
-</p>
+This is the second edition of
+[**Muqarnas: the vault from its plan**](https://github.com/Jameel7007/muqarnas).
+The geometry, the solver and the scholarship come from there. What is new is
+everything a visitor touches.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open <http://localhost:5175>. To see the finished build instead, run
+`npm run build` and `npm --prefix site run preview`.
+
+## What a visitor can do
+
+**Watch the story.** Nine short chapters go from a square room to a finished
+vault and back to a single point. Press Play and it runs by itself, at a speed
+set by how long each caption takes to read. You can also scroll, use the arrow
+keys, or jump to any chapter by name. Every chapter has its own link.
+
+**Choose how to read it.** Every caption exists twice, in simple English and in
+the original scholarly voice. Difficult words can be tapped for their Arabic or
+Persian spelling, how to say them, and a short meaning.
+
+**Explore the vault.** Look from beneath, outside or above. Raise it tier by
+tier, cut it open, move the sun, or save a picture. Tap a cell to find it in the
+drawing, or a piece of the drawing to find it overhead.
+
+**Compare all four vaults.** One drawing fits four different buildings. Put any
+two side by side and mark every piece that differs.
 
 <p align="center">
-  <a href="https://jameel7007.github.io/muqarnas/">
-    <img src="docs/media/muqarnas-hero.gif" alt="The Takht-i Sulaymān plan rising into a three-dimensional muqarnas vault" width="1200" />
-  </a>
+  <img src="docs/media/compare.jpg" alt="The explorer: Vault 1 and Vault 3 side by side, with the 224 of 632 pieces that differ marked in gold" width="1200" />
 </p>
 
-<p align="center">
-  <strong>632 generated elements</strong><br />
-  Exact ℚ(√2) geometry → construction plan → architectural lift → watertight mesh → real-time WebGPU
-</p>
+It works on phones, by keyboard, and with reduced motion. Where 3D is not
+available the whole story is still there as text.
 
 ## The idea
 
@@ -37,8 +52,8 @@ stacked in space.
 
 This project asks: **how much architectural information survives when a
 three-dimensional muqarnas vault is reduced to a two-dimensional plan?** It draws
-the plan, solves structurally valid tier assignments, and raises two different
-vaults from the same projection in a scroll-driven Three.js/WebGPU experience.
+the plan, solves structurally valid tier assignments, and raises four different
+vaults from the same projection.
 
 ## What makes this different
 
@@ -64,8 +79,8 @@ vault is known: the superstructure shown here is a computational reconstruction,
 not an archaeological record.
 
 The solver finds four readings in the corner-starting family associated with
-Harb; the site stages two of them to show that one plan can support more than one
-architectural interpretation. The polychromy is historically plausible but not
+Harb. The story stages two of them, and the explorer holds all four, to show that
+one plan can support more than one architectural interpretation. The polychromy is historically plausible but not
 documented for this lost vault.
 
 ## How it works
@@ -82,8 +97,8 @@ element alphabet → exact quarter-plan → 632-element full plan
   watertight three-dimensional geometry.
 - **Render** — derives the plaster, glaze, ornament, gilt, lighting, and baked
   ambient occlusion used by the WebGPU stage.
-- **Scenes** — carries the plan through nine scroll-driven scenes, an introduction,
-  and a free-look coda.
+- **Scenes** — carries the plan through nine scroll-driven scenes, and runs the
+  explorer: views, tiers, cuts, comparison, and picking a cell.
 
 ## Mathematics
 
@@ -92,7 +107,7 @@ Coordinates live in the module
 vertical profile follows al-Kāshī's construction, and his *taʿdīl* coefficient
 turns facet-base lengths into surface area. The historical derivation and the
 small discrepancy in the manuscript value are documented in the
-[scholarly notes](https://jameel7007.github.io/muqarnas/about.html).
+[scholarly notes](site/about.html).
 
 ## Architecture
 
@@ -101,8 +116,8 @@ small discrepancy in the manuscript value are documented in the
 | [`packages/plan`](packages/plan) | Exact 2D geometry, element alphabet, tiling, and plate construction |
 | [`packages/lift`](packages/lift) | Tier-assignment solver and curved vault mesh |
 | [`packages/render`](packages/render) | Three.js/WebGPU geometry, TSL materials, AO, paint, and lighting |
-| [`packages/scenes`](packages/scenes) | GSAP ScrollTrigger choreography and transitions |
-| [`site`](site) | The public piece and inspection harnesses |
+| [`packages/scenes`](packages/scenes) | GSAP ScrollTrigger choreography, and the explorer |
+| [`site`](site) | The page: opening, story player, explorer panel, About, and the inspection harnesses |
 
 Primary and secondary sources are listed in [`docs/SOURCES.md`](docs/SOURCES.md).
 [`docs/SPEC.md`](docs/SPEC.md) is the original build brief, kept as written and
@@ -145,14 +160,15 @@ please cite it — [`CITATION.cff`](CITATION.cff) has the metadata, and GitHub's
 “Cite this repository” button will format it for you. The scholarship this work
 builds on belongs to its authors and is cited in `docs/SOURCES.md`.
 
-## Run locally
+## Working on it
 
 ```bash
-npm install
-npm test
+npm test               # geometry, solver, baked files, story clock, explorer
 npm run typecheck
-npm run dev
+npm run build
+npm --prefix site run prebake   # after changing the recipe in site/src/recipe.ts
 ```
 
-The development server opens on <http://localhost:5175>. WebGPU is used when
-available, with Three.js handling the rendering backend.
+`site/render.html` and `site/inspect.html` are workbenches for the light and the
+solver. WebGPU is used when available. If the graphics device is lost, the page
+reloads once on WebGL and keeps its place.

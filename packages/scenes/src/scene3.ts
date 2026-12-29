@@ -1,4 +1,4 @@
-import { Group, Vector3, type LineSegments } from 'three';
+import { Box3, Group, Vector3, type LineSegments } from 'three';
 import {
   almond,
   halfRhombus,
@@ -13,11 +13,7 @@ import {
   type Plan,
 } from '@muqarnas/plan';
 import { LIGHTING, type VaultStage } from '@muqarnas/render';
-import {
-  fitCameraToObject,
-  sampleCameraPath,
-  type CameraKey,
-} from './camera.js';
+import { frameBox, lerpBox } from './camera.js';
 import { drawOn, hairlineWeight, inkLines, inkOpacity, smooth, span } from './ink.js';
 
 /**
@@ -48,13 +44,6 @@ export interface Scene3Objects {
   readonly fragment: LineSegments;
   /** Number of elements inked in the corner patch. */
   readonly fragmentCount: number;
-}
-
-export interface Scene3Dom {
-  readonly captionA?: HTMLElement; // the seeds
-  readonly captionB?: HTMLElement; // divisions and complements
-  readonly captionC?: HTMLElement; // the row and its marks
-  readonly captionD?: HTMLElement; // the census
 }
 
 const BRIGHT = 0.9;
@@ -352,24 +341,22 @@ export function makeScene3Objects(plan: Plan): Scene3Objects & { pieces: Piece[]
   return { group, fragment, fragmentCount: patch.n, pieces };
 }
 
-const CAMERA_PATH: CameraKey[] = [
-  { at: 0.0, pos: [0, -0.5, 6.6], target: [0, 0.9, 0] }, // the seeds
-  { at: 0.5, pos: [0, -0.5, 6.6], target: [0, 0.9, 0] }, // held through the derivations
-  { at: 0.62, pos: [0, -3.1, 11.2], target: [0, -0.72, 0] }, // the row revealed, clear of the caption band
-  // wide enough that the corner patch AND the whole specimen row hold the
-  // frame together, stacked above the caption band — no letter leaves the page
-  { at: 0.72, pos: [0, -2.8, 15.6], target: [0, -0.9, 0] },
-  { at: 0.88, pos: [0, -3.2, 16.4], target: [0, -1.05, 0] },
-  { at: 1.0, pos: [0, -3.2, 16.4], target: [0, -1.05, 0] },
-];
+/** What the frame holds at each step, measured from the pieces' own paths. */
+const flat = (x0: number, y0: number, x1: number, y1: number) =>
+  new Box3(new Vector3(x0, y0, 0), new Vector3(x1, y1, 0));
+const SEEDS = flat(-2.8, 0, 3.2, 1.6);
+const CUTS = flat(-4.7, -3.1, 4.7, 1.6);
+const ROW = flat(-6.1, -3.4, 6.2, -1.9);
+const WORDS = flat(-6.1, -3.4, 6.2, 3.4);
+/** Looking down at the page, from a little below its foot. */
+const READING = new Vector3(0, -0.21, 1);
 
 export function createScene3(
   objects: Scene3Objects & { pieces: Piece[] },
   stage: VaultStage,
-  dom: Scene3Dom = {},
 ) {
-  const pos = new Vector3();
   const tgt = new Vector3();
+  const frame = new Box3();
 
   return (p: number): void => {
     for (const piece of objects.pieces) {
@@ -392,26 +379,14 @@ export function createScene3(
     // letters into words
     drawOn(objects.fragment, span(p, 0.68, 0.82));
 
-    // camera
-    sampleCameraPath(CAMERA_PATH, p, pos, tgt);
-    stage.camera.position.copy(pos);
-    fitCameraToObject(stage.camera, tgt, objects.group);
+    // camera: the page opens as the letters multiply
+    lerpBox(SEEDS, CUTS, span(p, 0.2, 0.34), frame);
+    lerpBox(frame, ROW, span(p, 0.5, 0.62), frame);
+    lerpBox(frame, WORDS, span(p, 0.64, 0.74), frame);
+    frameBox(stage.camera, tgt, frame, READING, 1.12);
     stage.controls.target.copy(tgt);
     stage.controls.update();
 
     stage.applyLighting(LIGHTING.ember);
-
-    if (dom.captionA) {
-      dom.captionA.style.opacity = String(span(p, 0.03, 0.09) * (1 - span(p, 0.13, 0.18)));
-    }
-    if (dom.captionB) {
-      dom.captionB.style.opacity = String(span(p, 0.17, 0.23) * (1 - span(p, 0.46, 0.52)));
-    }
-    if (dom.captionC) {
-      dom.captionC.style.opacity = String(span(p, 0.56, 0.62) * (1 - span(p, 0.68, 0.74)));
-    }
-    if (dom.captionD) {
-      dom.captionD.style.opacity = String(span(p, 0.78, 0.86));
-    }
   };
 }

@@ -1,6 +1,6 @@
 import { Box3, Vector3, type LineSegments, type LineBasicMaterial } from 'three';
 import { LIGHTING, lerpLighting, type VaultStage } from '@muqarnas/render';
-import { fitCameraToGeometry, sampleCameraPath, type CameraKey } from './camera.js';
+import { PLAN_VIEW, fitCameraToGeometry, sampleCameraPath, type CameraKey } from './camera.js';
 import type { RisingVaultRig } from './rig.js';
 
 /**
@@ -19,11 +19,6 @@ import type { RisingVaultRig } from './rig.js';
  * the from-below light — and the captions' breath.
  */
 
-export interface Scene5Dom {
-  readonly captionA?: HTMLElement; // the plan, before
-  readonly captionB?: HTMLElement; // the first tier, after
-}
-
 export interface Scene5Extras {
   /** the plan-as-drawing layer, dissolved as the tiles rise */
   readonly planLines?: LineSegments;
@@ -36,9 +31,9 @@ const smooth = (t: number) => {
 const span = (p: number, a: number, b: number) => smooth((p - a) / (b - a));
 
 const CAMERA_PATH: CameraKey[] = [
-  { at: 0.0, pos: [0, -7, 58], target: [0, 0, 0] }, // the drawing, from above
+  { at: 0.0, ...PLAN_VIEW }, // the drawing, from above
   // the incoming dissolve finishes before the camera leaves the drawing
-  { at: 0.06, pos: [0, -7, 58], target: [0, 0, 0] },
+  { at: 0.06, ...PLAN_VIEW },
   { at: 0.5, pos: [2, -36, 30], target: [0, 0, 1.5] }, // leaving the plane
   { at: 1.0, pos: [15, -26, 15], target: [0, -1, 1] }, // the first ring whole, a crown on the drawing
 ];
@@ -56,7 +51,6 @@ const RAKE_END = {
 export function createScene5(
   rig: RisingVaultRig,
   stage: VaultStage,
-  dom: Scene5Dom = {},
   extras: Scene5Extras = {},
 ) {
   const pos = new Vector3();
@@ -88,13 +82,5 @@ export function createScene5(
     const cross = span(p, 0.35, 0.82);
     const state = lerpLighting(LIGHTING.court, RAKE_END, cross);
     stage.applyLighting({ ...state, exposure: state.exposure + 0.25 * (1 - span(p, 0.05, 0.45)) });
-
-    // captions breathe
-    if (dom.captionA) {
-      dom.captionA.style.opacity = String(span(p, 0.02, 0.08) * (1 - span(p, 0.14, 0.24)));
-    }
-    if (dom.captionB) {
-      dom.captionB.style.opacity = String(span(p, 0.72, 0.84) * (1 - span(p, 0.96, 1)));
-    }
   };
 }

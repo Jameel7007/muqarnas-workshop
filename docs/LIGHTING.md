@@ -105,3 +105,11 @@ term so shadow floors read as shade, not void. The shadow penumbra
 widens so terminators can never staircase across a painted figure.
 Instruments, states, negative elevation, and the forbidden list are
 unchanged.
+
+## The explorer's light
+
+The opening and the explorer use a whiter version of the rake
+(`explorerLight` in `packages/scenes/src/explorer.ts`). Under the rake's honey
+colour the turquoise glaze reads as olive, which suits the story and hides the
+very thing a visitor came to look at. The rules above still hold: the sun stays
+below the horizon, nothing shines down from the sky, and nothing glows.
