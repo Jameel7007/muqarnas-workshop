@@ -2,6 +2,8 @@
 
 <p align="center"><strong>Stand under a vault raised from a 750-year-old drawing. Watch it being built, then take it apart.</strong></p>
 
+<p align="center"><strong>Live: <a href="https://jameel7007.github.io/muqarnas-workshop/">jameel7007.github.io/muqarnas-workshop</a></strong></p>
+
 <p align="center">
   <img src="docs/media/opening.jpg" alt="The opening: looking straight up into a glazed muqarnas vault, with two buttons, Watch the story and Explore the vault" width="1200" />
 </p>
