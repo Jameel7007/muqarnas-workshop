@@ -1,13 +1,21 @@
 # Checks, builds and publishes the site to GitHub Pages on every push to main.
 # https://jameel7007.github.io/muqarnas-workshop/
 #
-# Needs a public repository with Settings > Pages > Source set to "GitHub Actions".
+# Needs a public repository with Pages turned on in Settings > Pages.
 # While the repository is private both jobs are skipped, so pushes stay green.
+#
+# With Source set to "Deploy from a branch", GitHub also publishes the README at
+# the same address on every push. The workflow_run trigger publishes the site
+# again once that has finished, so the site is always what stays up. With Source
+# set to "GitHub Actions" that build never runs, and neither does the trigger.
 name: Publish to GitHub Pages
 
 on:
   push:
     branches: [main]
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
