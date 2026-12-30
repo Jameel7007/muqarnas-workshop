@@ -5,20 +5,18 @@
 # While the repository is private both jobs are skipped, so pushes stay green.
 #
 # With Source set to "Deploy from a branch", GitHub also publishes the README at
-# the same address on every push. The workflow_run trigger publishes the site
-# again once that has finished, so the site is always what stays up. With Source
-# set to "GitHub Actions" that build never runs, and neither does the trigger.
+# the same address on every push. The deploy job waits for that build to finish and
+# goes last, so the site is what stays up. With Source set to "GitHub Actions" that
+# build never runs and there is nothing to wait for.
 name: Publish to GitHub Pages
 
 on:
   push:
     branches: [main]
-  workflow_run:
-    workflows: ["pages build and deployment"]
-    types: [completed]
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -53,5 +51,16 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Let GitHub's own build from the branch finish first
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 48); do
+            left=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=50" \
+              --jq '[.workflow_runs[] | select(.path | startswith("dynamic/pages/")) | select(.status != "completed")] | length')
+            echo "still running: $left"
+            [ "$left" = 0 ] && break
+            sleep 5
+          done
       - id: deployment
         uses: actions/deploy-pages@v4
