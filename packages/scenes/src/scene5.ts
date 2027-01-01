@@ -1,7 +1,8 @@
-import { Box3, Vector3, type LineSegments, type LineBasicMaterial } from 'three';
+import { Box3, Vector3 } from 'three';
 import { LIGHTING, lerpLighting, type VaultStage } from '@muqarnas/render';
 import { PLAN_VIEW, fitCameraToGeometry, sampleCameraPath, type CameraKey } from './camera.js';
 import type { RisingVaultRig } from './rig.js';
+import type { InkLines } from './ink.js';
 
 /**
  * SCENE 5 — THE LIFT. The hinge moment of the site.
@@ -21,7 +22,7 @@ import type { RisingVaultRig } from './rig.js';
 
 export interface Scene5Extras {
   /** the plan-as-drawing layer, dissolved as the tiles rise */
-  readonly planLines?: LineSegments;
+  readonly planLines?: InkLines;
 }
 
 const smooth = (t: number) => {
@@ -65,7 +66,7 @@ export function createScene5(
     // the ink recedes as matter rises — but never quite leaves: the rest of
     // the vault is still only a drawing, and the standing tier stands on it
     if (extras.planLines) {
-      const m = extras.planLines.material as LineBasicMaterial;
+      const m = extras.planLines.material;
       m.opacity = 0.85 - 0.7 * span(p, 0.15, 0.7);
       extras.planLines.visible = m.opacity > 0.01;
     }

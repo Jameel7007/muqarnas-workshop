@@ -1,9 +1,9 @@
-import { Box3, Group, LineBasicMaterial, LineSegments, Vector3 } from 'three';
+import { Box3, Group, Vector3 } from 'three';
 import { worldOutline, type Plan } from '@muqarnas/plan';
 import { LIGHTING, lerpLighting, type VaultStage } from '@muqarnas/render';
 import { PLAN_VIEW, fitCameraToBox, lerpBox, sampleCameraPath, type CameraKey } from './camera.js';
-import { INK, drawOn, inkLines, inkOpacity, smooth, span } from './ink.js';
-import { makePlanLines } from './planLines.js';
+import { drawOn, inkLines, inkOpacity, smooth, span, type InkLines } from './ink.js';
+import { PLAN_STROKE, makePlanLines } from './planLines.js';
 
 /**
  * SCENE 4 — THE PLAN. The word is written.
@@ -32,11 +32,11 @@ import { makePlanLines } from './planLines.js';
 
 export interface Scene4Objects {
   readonly group: Group;
-  readonly armature: LineSegments;
-  readonly quarterInk: LineSegments;
-  readonly stamps: readonly { group: Group; lines: LineSegments }[];
-  readonly seams: LineSegments;
-  readonly settled: LineSegments;
+  readonly armature: InkLines;
+  readonly quarterInk: InkLines;
+  readonly stamps: readonly { group: Group; lines: InkLines }[];
+  readonly seams: InkLines;
+  readonly settled: InkLines;
   readonly quarterCount: number;
   /** Writing order of the quarter: centroid radii, corner first. */
   readonly orderRadii: readonly number[];
@@ -90,18 +90,14 @@ export function makeScene4Objects(plan: Plan): Scene4Objects {
       quarterCoords.push(a[0], a[1], Z, b[0], b[1], Z);
     }
   }
-  const quarterInk = inkLines(quarterCoords, PLAN_OPACITY);
+  const quarterInk = inkLines(quarterCoords, PLAN_OPACITY, { width: PLAN_STROKE });
   drawOn(quarterInk, 0);
   group.add(quarterInk);
 
   // ——— three stamps that share the quarter's geometry and are carried
   //     around the centre a right angle at a time
   const stamps = [1, 2, 3].map(() => {
-    const lines = new LineSegments(
-      quarterInk.geometry,
-      new LineBasicMaterial({ color: INK, transparent: true, opacity: 0 }),
-    );
-    lines.renderOrder = 2;
+    const lines = quarterInk.again();
     lines.visible = false;
     const g = new Group();
     g.add(lines);
@@ -119,7 +115,7 @@ export function makeScene4Objects(plan: Plan): Scene4Objects {
       seamCoords.push(a[0], a[1], Z, b[0], b[1], Z);
     }
   }
-  const seams = inkLines(seamCoords, PLAN_OPACITY);
+  const seams = inkLines(seamCoords, PLAN_OPACITY, { width: PLAN_STROKE });
   drawOn(seams, 0);
   group.add(seams);
 

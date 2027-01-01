@@ -58,6 +58,13 @@ html {
   text-size-adjust: 100%;
 }
 
+/* a 4K screen used at its full count of pixels: type keeps its share of it */
+@media (min-width: 2400px) {
+  html {
+    font-size: max(100%, 0.72vw);
+  }
+}
+
 h1,
 h2,
 h3 {

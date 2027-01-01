@@ -1,20 +1,11 @@
-import {
-  BoxGeometry,
-  Group,
-  LineBasicMaterial,
-  LineSegments,
-  Mesh,
-  SphereGeometry,
-  Vector3,
-  type Material,
-} from 'three';
+import { BoxGeometry, Group, Mesh, SphereGeometry, Vector3, type Material } from 'three';
 import { LIGHTING, lerpLighting, withAoAttribute, type VaultStage } from '@muqarnas/render';
 import {
   fitCameraToObject,
   sampleCameraPath,
   type CameraKey,
 } from './camera.js';
-import { drawOn, inkLines, span } from './ink.js';
+import { drawOn, inkLines, span, type InkLines } from './ink.js';
 
 /**
  * SCENE 1 — THE SQUARE AND THE CIRCLE. The argument.
@@ -33,9 +24,9 @@ import { drawOn, inkLines, span } from './ink.js';
 
 export interface Scene1Objects {
   readonly group: Group;
-  readonly inkSquare: LineSegments;
-  readonly inkCircle: LineSegments;
-  readonly inkCorners: LineSegments;
+  readonly inkSquare: InkLines;
+  readonly inkCircle: InkLines;
+  readonly inkCorners: InkLines;
   readonly walls: Group;
   readonly dome: Mesh;
   readonly wallHeight: number;
@@ -175,11 +166,11 @@ export function createScene1(objects: Scene1Objects, stage: VaultStage) {
     objects.dome.position.z = objects.wallHeight + 34 * (1 - span(p, 0.5, 0.7));
 
     // ink yields to matter; the hatched corners linger longest
-    const sq = objects.inkSquare.material as LineBasicMaterial;
+    const sq = objects.inkSquare.material;
     sq.opacity = 0.85 * (1 - span(p, 0.36, 0.46));
-    const ci = objects.inkCircle.material as LineBasicMaterial;
+    const ci = objects.inkCircle.material;
     ci.opacity = 0.85 * (1 - span(p, 0.55, 0.65));
-    const co = objects.inkCorners.material as LineBasicMaterial;
+    const co = objects.inkCorners.material;
     co.opacity = 0.55 * (1 - span(p, 0.6, 0.72));
 
     // camera

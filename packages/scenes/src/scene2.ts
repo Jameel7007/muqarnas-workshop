@@ -1,8 +1,8 @@
-import { Box3, Group, Vector3, type LineSegments } from 'three';
+import { Box3, Group, Vector3 } from 'three';
 import { COEFFICIENT_PER_MODULE, kashiProfile, type KashiProfile } from '@muqarnas/plan';
 import { LIGHTING, type VaultStage } from '@muqarnas/render';
 import { frameBox, lerpBox } from './camera.js';
-import { drawOn, hairlineWeight, inkLines, inkOpacity, span } from './ink.js';
+import { drawOn, inkLines, inkOpacity, span, type InkLines } from './ink.js';
 
 /**
  * SCENE 2 — THE MODULE AND THE PROFILE. The measure.
@@ -29,15 +29,15 @@ import { drawOn, hairlineWeight, inkLines, inkOpacity, span } from './ink.js';
 
 export interface Scene2Objects {
   readonly group: Group;
-  readonly moduleInk: LineSegments;
-  readonly frame: LineSegments;
-  readonly oblique: LineSegments;
-  readonly divMarks: LineSegments;
-  readonly foldArc: LineSegments;
-  readonly triangle: LineSegments;
-  readonly profileInk: LineSegments;
-  readonly tracer: LineSegments;
-  readonly mirror: LineSegments;
+  readonly moduleInk: InkLines;
+  readonly frame: InkLines;
+  readonly oblique: InkLines;
+  readonly divMarks: InkLines;
+  readonly foldArc: InkLines;
+  readonly triangle: InkLines;
+  readonly profileInk: InkLines;
+  readonly tracer: InkLines;
+  readonly mirror: InkLines;
   readonly profile: KashiProfile;
 }
 
@@ -49,10 +49,7 @@ export interface Scene2Dom {
 const DIM = 0.42;
 const BRIGHT = 0.95;
 const TRACER_SAMPLES = 140;
-// the stroke bundle is resolved per device at construction; on a monitor
-// it is a single hairline, as drawn
-const DRAWING_INK = { plane: 'xz', maxSegmentLength: 0.035 } as const;
-const HAIRLINE = 0.004;
+const DRAWING_INK = { maxSegmentLength: 0.035 } as const;
 
 /** Sexagesimal with fixed two-digit places so the count doesn't jitter. */
 export function toSexagesimal(v: number, places = 4): string {
@@ -80,9 +77,8 @@ export function makeScene2Objects(): Scene2Objects {
   const { cx, cz, r, a0, a1 } = profile.arc;
 
   const group = new Group();
-  const inkOptions = { ...DRAWING_INK, weight: hairlineWeight(HAIRLINE) };
   const add = (coords: number[], opacity: number) => {
-    const lines = inkLines(coords, opacity, inkOptions);
+    const lines = inkLines(coords, opacity, DRAWING_INK);
     drawOn(lines, 0);
     group.add(lines);
     return lines;

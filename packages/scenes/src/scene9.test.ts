@@ -25,13 +25,11 @@ describe('scene 9 — the return', () => {
 
   it('the surviving stroke is one module of ink, centred on the point', () => {
     const o = makeScene9Objects();
-    const pos = o.stroke.geometry.getAttribute('position');
-    expect(pos.count).toBe(2);
-    const dx = pos.getX(1) - pos.getX(0);
-    const dy = pos.getY(1) - pos.getY(0);
-    expect(Math.hypot(dx, dy)).toBeCloseTo(1, 12);
-    expect((pos.getX(0) + pos.getX(1)) / 2).toBeCloseTo(0, 12);
-    expect((pos.getY(0) + pos.getY(1)) / 2).toBeCloseTo(0, 12);
+    expect(o.stroke.ends.length).toBe(6);
+    const [ax, ay, , bx, by] = o.stroke.ends as unknown as number[];
+    expect(Math.hypot(bx! - ax!, by! - ay!)).toBeCloseTo(1, 12);
+    expect((ax! + bx!) / 2).toBeCloseTo(0, 12);
+    expect((ay! + by!) / 2).toBeCloseTo(0, 12);
   });
 
   it('the point is a small solid dot on the origin', () => {

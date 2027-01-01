@@ -171,6 +171,13 @@ npm run build
 npm --prefix site run prebake   # after changing the recipe in site/src/recipe.ts
 ```
 
+The stage draws only when something has changed. While things move it picks as
+many dots as the device can keep up with, and when they stop it draws once more
+at the screen's full count, up to three dots per pixel (`packages/render/src/pace.ts`).
+The shadow map is fitted to what is on stage (`packages/render/src/sunlight.ts`), and
+the drawings are strips of a set width, so a line is as strong at 4K as on a phone
+(`packages/scenes/src/ink.ts`).
+
 `site/render.html` and `site/inspect.html` are workbenches for the light and the
 solver. WebGPU is used when available. If the graphics device is lost, the page
 reloads once on WebGL and keeps its place.

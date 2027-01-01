@@ -1,7 +1,8 @@
-import { Box3, Vector3, type LineBasicMaterial, type LineSegments, type Object3D } from 'three';
+import { Box3, Vector3, type Object3D } from 'three';
 import { LIGHTING, lerpLighting, type VaultStage } from '@muqarnas/render';
 import { PLAN_VIEW, fitCameraToBox, sampleCameraPath, type CameraKey } from './camera.js';
 import { cascadeTiers, type RisingVaultRig } from './rig.js';
+import type { InkLines } from './ink.js';
 
 /**
  * SCENE 7 — THE SAME PLAN, TWICE. The climax.
@@ -23,7 +24,7 @@ export interface Scene7Parts {
   readonly rigB: RisingVaultRig;
   readonly meshA: Object3D;
   readonly meshB: Object3D;
-  readonly planLines?: LineSegments;
+  readonly planLines?: InkLines;
 }
 
 const smooth = (t: number) => {
@@ -83,7 +84,7 @@ export function createScene7(parts: Scene7Parts, stage: VaultStage) {
 
     // the ink returns while the plan holds
     if (parts.planLines) {
-      const m = parts.planLines.material as LineBasicMaterial;
+      const m = parts.planLines.material;
       m.opacity = 0.85 * span(p, 0.4, 0.5) * (1 - span(p, 0.56, 0.68));
       parts.planLines.visible = m.opacity > 0.01;
     }

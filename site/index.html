@@ -42,8 +42,11 @@
   <body>
     <div id="stage">
       <picture>
-        <source media="(max-aspect-ratio: 1/1)" srcset="./poster-tall.jpg" />
-        <img id="poster" src="./poster.jpg" alt="" />
+        <source media="(max-aspect-ratio: 1/1)" type="image/webp" sizes="max(100vw, 46.3vh)"
+          srcset="./poster-tall-780.webp 780w, ./poster-tall-1170.webp 1170w" />
+        <source type="image/webp" sizes="max(100vw, 177.8vh)"
+          srcset="./poster-1280.webp 1280w, ./poster-1920.webp 1920w, ./poster-2560.webp 2560w, ./poster-3840.webp 3840w" />
+        <img id="poster" src="./poster.jpg" alt="" fetchpriority="high" />
       </picture>
     </div>
     <canvas id="dissolve" aria-hidden="true"></canvas>

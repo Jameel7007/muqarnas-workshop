@@ -5,14 +5,12 @@ import {
   Mesh,
   MeshBasicMaterial,
   Vector3,
-  type LineBasicMaterial,
-  type LineSegments,
   type Material,
 } from 'three';
 import { LIGHTING, lerpLighting, type VaultStage } from '@muqarnas/render';
 import { PLAN_VIEW, fitCameraToBox, sampleCameraPath, type CameraKey } from './camera.js';
 import { cascadeTiers, type RisingVaultRig } from './rig.js';
-import { inkLines, inkOpacity, span } from './ink.js';
+import { inkLines, inkOpacity, span, type InkLines } from './ink.js';
 
 /**
  * SCENE 9 — THE RETURN. The close.
@@ -34,7 +32,7 @@ import { inkLines, inkOpacity, span } from './ink.js';
 export interface Scene9Parts {
   readonly rig: RisingVaultRig;
   /** The plate drawing, returning as the light leaves. */
-  readonly planLines: LineSegments;
+  readonly planLines: InkLines;
   /** Faded out once the ink has returned; without it the dark slab stays. */
   readonly plaster?: Material;
 }
@@ -42,7 +40,7 @@ export interface Scene9Parts {
 export interface Scene9Objects {
   readonly group: Group;
   readonly strokeGroup: Group;
-  readonly stroke: LineSegments;
+  readonly stroke: InkLines;
   readonly point: Mesh;
 }
 
@@ -107,7 +105,7 @@ export function createScene9(
 
     // the ink needs no light: the plan comes back through the dark,
     // then dissolves around the one stroke that survives it
-    const m = parts.planLines.material as LineBasicMaterial;
+    const m = parts.planLines.material;
     m.opacity = 0.9 * span(p, 0.5, 0.66) * (1 - span(p, 0.74, 0.84));
     parts.planLines.visible = m.opacity > 0.01;
 

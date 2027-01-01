@@ -1,6 +1,8 @@
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { LIGHTING, sunOffset, type LightingState } from './lighting.js';
+import { Pace, Watch, sharpest } from './pace.js';
+import { createSunFit, softShadowFilter } from './sunlight.js';
 
 /**
  * The stage: renderer, camera, and the mount point for the lighting
@@ -90,7 +92,6 @@ export async function createVaultStage(
     onLost?.();
   };
   await renderer.init();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = THREE.AgXToneMapping;
   renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = true;
@@ -121,16 +122,12 @@ export async function createVaultStage(
   sun.shadow.mapSize.set(4096, 4096);
   sun.shadow.camera.near = 1;
   sun.shadow.camera.far = 220;
-  sun.shadow.camera.left = -26;
-  sun.shadow.camera.right = 26;
-  sun.shadow.camera.top = 30;
-  sun.shadow.camera.bottom = -30;
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.05;
-  // wide penumbra: at glancing angles a tight shadow edge staircases at
-  // texel scale, and a stepped terminator crossing a painted figure reads
-  // as broken ornament
-  sun.shadow.radius = 10;
+  // the tent reaches three and a half texels to each side, a third of a
+  // tenth of a module: that far off the surface, plaster cannot shade itself
+  sun.shadow.bias = -0.0001;
+  sun.shadow.normalBias = 0.04;
+  (sun.shadow as unknown as { filterNode: unknown }).filterNode = softShadowFilter;
+  const fitSun = createSunFit(scene, sun);
   scene.add(sun);
   scene.add(sun.target);
 
@@ -165,7 +162,8 @@ export async function createVaultStage(
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
+  const DAMPING = 0.08; // at sixty frames a second
+  controls.dampingFactor = DAMPING;
 
   const group = new THREE.Group();
   scene.add(group);
@@ -203,10 +201,26 @@ export async function createVaultStage(
   let split: StageSplit | null = null;
   let regions: StageRegion[] = [];
 
+  // how many dots to a CSS pixel: all the screen has at rest, and what the
+  // machine can keep up with while things move
+  let full = 1;
+  let device = 0;
+  let density = 0;
+  const pace = new Pace(sharpest(window.devicePixelRatio, innerWidth, innerHeight));
+  const setDensity = (next: number) => {
+    if (next === density) return;
+    density = next;
+    renderer.setPixelRatio(next);
+  };
+
   const layout = () => {
     const w = container.clientWidth;
     const h = container.clientHeight;
     if (w === 0 || h === 0) return;
+    device = window.devicePixelRatio;
+    full = sharpest(device, w, h);
+    pace.reset(full);
+    setDensity(resting ? full : Math.min(pace.density, full));
     renderer.setSize(w, h, false);
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -254,6 +268,7 @@ export async function createVaultStage(
     return Math.min((2 * Math.atan(half) * 180) / Math.PI, MAX_FOV);
   };
 
+  let resting = false;
   const observer = new ResizeObserver(layout);
   observer.observe(container);
   layout();
@@ -284,8 +299,50 @@ export async function createVaultStage(
   };
 
   const pendingCaptures: Array<{ target: HTMLCanvasElement; onDone?: () => void }> = [];
+  const watch = new Watch(scene, camera);
+  const decides = () => [
+    renderer.toneMappingExposure,
+    +sliceable.enabled,
+    ...sliceable.clippingPlanes.flatMap((p) => [p.normal.x, p.normal.y, p.normal.z, p.constant]),
+    ...regions.flatMap((r) => [r.x, r.y, r.width, r.height]),
+    ...(split ? [...split.first, 0, ...split.second].map((o) => (typeof o === 'number' ? -1 : o.id)) : []),
+  ];
+  const STILL = 0.25; // seconds without a change before the page is at rest
+  let quiet = 0;
+  let owed = 3;
+  let before = performance.now();
   renderer.setAnimationLoop(() => {
+    const now = performance.now();
+    const dt = (now - before) / 1000;
+    before = now;
+    if (window.devicePixelRatio !== device) layout();
+    // the glide after a turn lasts as long on a slow phone as on a fast screen
+    controls.dampingFactor = 1 - (1 - DAMPING) ** Math.min(60, Math.max(0.1, dt * 60));
     controls.update();
+    fitSun();
+
+    if (watch.changed(decides()) || pendingCaptures.length > 0) {
+      quiet = 0;
+      // the shadow map and freshly compiled materials can lag a frame
+      owed = 2;
+      if (resting) {
+        resting = false;
+        pace.wake();
+        setDensity(Math.min(pace.density, full));
+      } else if (pace.judge(dt)) setDensity(Math.min(pace.density, full));
+    } else {
+      quiet += dt;
+      if (!resting && quiet > STILL) {
+        resting = true;
+        if (density !== full) {
+          setDensity(full);
+          owed = 1;
+        }
+      }
+      if (owed === 0) return;
+      owed--;
+    }
+
     if (split) renderSplit(split);
     else renderer.render(scene, camera);
     while (pendingCaptures.length) {

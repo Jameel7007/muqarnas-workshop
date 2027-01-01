@@ -1,17 +1,23 @@
-import { DoubleSide } from 'three';
+import { DoubleSide, InterpolationSamplingMode, InterpolationSamplingType } from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import {
   abs,
   attribute,
+  cameraPosition,
   color,
   faceDirection,
   float,
   max,
   mix,
+  modelWorldMatrixInverse,
   mx_noise_float,
+  normalGeometry,
+  positionGeometry,
   positionWorld,
   pow,
   smoothstep,
+  varying,
+  vec4,
 } from 'three/tsl';
 
 /**
@@ -60,10 +66,36 @@ export interface PlasterOptions {
   readonly glazeRoughness?: number;
 }
 
+/**
+ * Two neighbouring cells share a wall, and the wall is two sheets in one
+ * plane, back to back. Whichever sheet shows its back to the eye steps away
+ * from it, straight along the line of sight: the sheets part by about a
+ * hundredth of a module, and not one point moves in the picture, so no seam
+ * opens anywhere, neither to the eye nor to the sun.
+ */
+const LEAF_GAP = 0.009;
+function partLeaves() {
+  const eye = modelWorldMatrixInverse.mul(vec4(cameraPosition, 1)).xyz;
+  const sight = eye.sub(positionGeometry).normalize();
+  const facing = normalGeometry.dot(sight);
+  // seen almost edge on, the same gap needs a longer step
+  const back = facing.lessThan(0).select(float(LEAF_GAP).div(max(abs(facing), 0.1)), float(0));
+  return positionGeometry.sub(sight.mul(back));
+}
+
 export function plasterMaterial(opts: PlasterOptions = {}): MeshStandardNodeMaterial {
   const material = new MeshStandardNodeMaterial();
   material.metalness = 0;
   material.side = DoubleSide; // the profile view sees the extrados too
+  material.positionNode = partLeaves();
+  // where a panel ends inside a pixel, its shading is worked out for the
+  // pixel's middle, which can lie beyond the panel, out in the sun: a dotted
+  // bright line along the edge. Look the shadow up at a place that is on it.
+  const onPanel = varying(positionWorld) as unknown as {
+    setInterpolation(type: string, sampling: string): typeof positionWorld;
+  };
+  (material as unknown as { receivedShadowPositionNode: unknown }).receivedShadowPositionNode =
+    onPanel.setInterpolation(InterpolationSamplingType.PERSPECTIVE, InterpolationSamplingMode.CENTROID);
   // DO NOT set material.normalNode to the unflipped normal here.
   //
   // It was tried, to cure the plates' dark/light pop: with DoubleSide and a

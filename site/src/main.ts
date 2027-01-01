@@ -151,8 +151,8 @@ async function main() {
   const endingInsets = (): StageInsets => {
     const { top, bottom } = { top: $('#topbar').offsetHeight, bottom: $('#player').offsetHeight };
     return stacked()
-      ? { top, right: 0, left: 0, bottom: bottom + size().h * 0.44 }
-      : { top, right: 0, left: size().w * 0.44, bottom };
+      ? { top, right: 0, left: 0, bottom: Math.min(bottom + $('#ending').offsetHeight + 16, size().h * 0.8 - top) }
+      : { top, right: 0, left: size().w * (onSide.matches ? 0.5 : 0.44), bottom };
   };
 
   /** Everything the page shows right now, redrawn on demand. */
@@ -196,9 +196,14 @@ async function main() {
     stage.applyLighting(explorerLight(view, sunFor(view)));
   };
   if (smooth) {
+    // thirty steps a second are plenty for a sun this slow, and half the work
+    let since = 0;
     gsap.ticker.add((_time, delta) => {
       if (exploring || world === 'chapter') return;
-      sunDeg = (sunDeg + (Math.min(delta, 100) / 1000) * 5) % 360;
+      since += Math.min(delta, 100);
+      if (since < 30) return;
+      sunDeg = (sunDeg + (since / 1000) * 5) % 360;
+      since = 0;
       const view = world === 'home' ? 'beneath' : 'outside';
       stage.applyLighting(explorerLight(view, sunFor(view)));
     });

@@ -29,8 +29,7 @@ describe('scene 3 — the alphabet', () => {
 
   it('inks a fourteen-element patch of the real plate corner', () => {
     expect(objects.fragmentCount).toBe(14);
-    const pos = objects.fragment.geometry.getAttribute('position');
-    expect(pos.count).toBeGreaterThan(2 * 3 * 14); // ≥3 edges per element
+    expect(objects.fragment.ends.length / 6).toBeGreaterThan(3 * 14); // ≥3 edges per element
   });
 
   it('the patch holds the corner cells and is one connected piece', () => {
@@ -89,16 +88,9 @@ describe('scene 3 — the alphabet', () => {
 
   it('keeps every outline a closed loop', () => {
     for (const piece of objects.pieces.filter((p) => p.move)) {
-      const pos = piece.outline.geometry.getAttribute('position');
-      const copies = Number(piece.outline.userData.inkStrokeCopies ?? 1);
-      const centre = Math.floor(copies / 2);
-      const first = 2 * centre;
-      const last = pos.count - 2 * copies + 2 * centre + 1;
+      const { ends } = piece.outline;
       // consecutive strokes chain, and the last returns to the first
-      expect([pos.getX(first), pos.getY(first)]).toEqual([
-        pos.getX(last),
-        pos.getY(last),
-      ]);
+      expect([...ends.slice(0, 2)]).toEqual([...ends.slice(-3, -1)]);
     }
   });
 

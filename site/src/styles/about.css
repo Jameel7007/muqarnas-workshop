@@ -109,3 +109,16 @@ main p a:not(.button):hover {
   border-color: var(--firuza);
   color: var(--night);
 }
+
+/* the narrowest phones: the bar keeps to one line and to the screen */
+@media (max-width: 374px) {
+  .brand {
+    font-size: 1.5rem;
+  }
+  nav {
+    gap: 0;
+  }
+  nav a {
+    padding-inline: 0.45rem;
+  }
+}

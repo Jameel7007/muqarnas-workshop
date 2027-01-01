@@ -1,7 +1,8 @@
-import { Box3, Vector3, type LineBasicMaterial, type LineSegments } from 'three';
+import { Box3, Vector3 } from 'three';
 import { LIGHTING, lerpLighting, type VaultStage } from '@muqarnas/render';
 import { fitCameraToGeometry, sampleCameraPath, type CameraKey } from './camera.js';
 import { cascadeTiers, type RisingVaultRig } from './rig.js';
+import type { InkLines } from './ink.js';
 
 /**
  * SCENE 6 — TIER ON TIER. The ascent.
@@ -27,7 +28,7 @@ export interface Scene6Parts {
   /** Height of the crown ring — the display geometry's top. */
   readonly crownZ: number;
   /** The faint drawing the first tier stands on; consumed as the rest rises. */
-  readonly planLines?: LineSegments;
+  readonly planLines?: InkLines;
 }
 
 const smooth = (t: number) => {
@@ -78,7 +79,7 @@ export function createScene6(parts: Scene6Parts, stage: VaultStage) {
 
     // the drawing is consumed by what it becomes
     if (parts.planLines) {
-      const m = parts.planLines.material as LineBasicMaterial;
+      const m = parts.planLines.material;
       m.opacity = 0.15 * (1 - span(p, 0.05, 0.45));
       parts.planLines.visible = m.opacity > 0.01;
     }

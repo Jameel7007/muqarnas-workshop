@@ -2,11 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   BufferGeometry,
   Float32BufferAttribute,
-  LineBasicMaterial,
-  LineSegments,
   PerspectiveCamera,
   Vector3,
 } from 'three';
+import { inkLines } from './ink.js';
 import { createScene6 } from './scene6.js';
 import { createScene7 } from './scene7.js';
 import { createScene8 } from './scene8.js';
@@ -140,10 +139,7 @@ describe('continuous scene handoffs', () => {
     const eightEnd = makeStage();
     createScene8({ rig }, eightEnd as never)(1);
     const nineStart = makeStage();
-    const planLines = new LineSegments(
-      new BufferGeometry(),
-      new LineBasicMaterial({ transparent: true }),
-    );
+    const planLines = inkLines([]);
     createScene9({ rig, planLines }, makeScene9Objects(), nineStart as never)(0);
     expectSamePose(eightEnd, nineStart);
   });

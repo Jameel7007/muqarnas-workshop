@@ -1,4 +1,4 @@
-import { Box3, Group, Vector3, type LineSegments } from 'three';
+import { Box3, Group, Vector3 } from 'three';
 import {
   almond,
   halfRhombus,
@@ -14,7 +14,7 @@ import {
 } from '@muqarnas/plan';
 import { LIGHTING, type VaultStage } from '@muqarnas/render';
 import { frameBox, lerpBox } from './camera.js';
-import { drawOn, hairlineWeight, inkLines, inkOpacity, smooth, span } from './ink.js';
+import { drawOn, inkLines, inkOpacity, smooth, span, type InkLines } from './ink.js';
 
 /**
  * SCENE 3 — THE ALPHABET. The letters.
@@ -41,7 +41,7 @@ import { drawOn, hairlineWeight, inkLines, inkOpacity, smooth, span } from './in
 
 export interface Scene3Objects {
   readonly group: Group;
-  readonly fragment: LineSegments;
+  readonly fragment: InkLines;
   /** Number of elements inked in the corner patch. */
   readonly fragmentCount: number;
 }
@@ -50,10 +50,7 @@ const BRIGHT = 0.9;
 const DIM = 0.42;
 const MARK = 0.75;
 const Z = 0.03;
-// the stroke bundle is resolved per device at construction; on a monitor
-// it is a single hairline, as drawn
-const DRAWING_INK = { plane: 'xy', maxSegmentLength: 0.04 } as const;
-const HAIRLINE = 0.004;
+const DRAWING_INK = { maxSegmentLength: 0.04 } as const;
 
 type XY = readonly [number, number];
 
@@ -65,7 +62,7 @@ interface Way {
 
 interface Piece {
   readonly group: Group;
-  readonly outline: LineSegments;
+  readonly outline: InkLines;
   readonly base: number;
   readonly center: XY;
   readonly way: Way[];
@@ -73,7 +70,7 @@ interface Piece {
   readonly draw: readonly [number, number];
   /** Construction strokes ride in their parent's group and must not steer it. */
   readonly move: boolean;
-  readonly marks?: LineSegments;
+  readonly marks?: InkLines;
 }
 
 const vertsOf = (d: ElementDef): XY[] => d.verts.map((v) => v.toNumbers() as [number, number]);
@@ -165,7 +162,6 @@ const rowSlot = (i: number): XY => [-5.53 + 1.58 * i, ROW_Y];
 export function makeScene3Objects(plan: Plan): Scene3Objects & { pieces: Piece[] } {
   const group = new Group();
   const pieces: Piece[] = [];
-  const inkOptions = { ...DRAWING_INK, weight: hairlineWeight(HAIRLINE) };
 
   const sq = square();
   const rh = rhombus();
@@ -194,11 +190,11 @@ export function makeScene3Objects(plan: Plan): Scene3Objects & { pieces: Piece[]
     markDef?: ElementDef,
   ): Piece => {
     const g = new Group();
-    const outline = inkLines(loopCoords(verts), base, inkOptions);
+    const outline = inkLines(loopCoords(verts), base, DRAWING_INK);
     g.add(outline);
-    let marks: LineSegments | undefined;
+    let marks: InkLines | undefined;
     if (markDef) {
-      marks = inkLines(markCoords(markDef), MARK, inkOptions);
+      marks = inkLines(markCoords(markDef), MARK, DRAWING_INK);
       drawOn(marks, 0);
       g.add(marks);
     }
@@ -209,7 +205,7 @@ export function makeScene3Objects(plan: Plan): Scene3Objects & { pieces: Piece[]
   };
 
   const stroke = (pts: XY[], way: Way[], draw: readonly [number, number], parent: Piece): void => {
-    const ink = inkLines(strokeCoords(pts), DIM, inkOptions);
+    const ink = inkLines(strokeCoords(pts), DIM, DRAWING_INK);
     parent.group.add(ink);
     pieces.push({
       group: parent.group,
@@ -334,7 +330,7 @@ export function makeScene3Objects(plan: Plan): Scene3Objects & { pieces: Piece[]
   for (let i = 0; i < patch.coords.length; i += 3) {
     shifted.push(patch.coords[i]! - patchCenter[0] + 0, patch.coords[i + 1]! - patchCenter[1] + 1.3, Z);
   }
-  const fragment = inkLines(shifted, 0.8, inkOptions);
+  const fragment = inkLines(shifted, 0.8, DRAWING_INK);
   drawOn(fragment, 0);
   group.add(fragment);
 

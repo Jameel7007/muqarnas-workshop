@@ -103,11 +103,10 @@ export function withPaintAttribute(
   // mesh connectivity involved. And the masonry's double walls — facets
   // from different cells sharing one plane, sometimes with unequal
   // rectangles across tiers — are not reconciled by clever frame merging:
-  // each facet is DISPLACED a hair's breadth along its own true normal,
-  // so coincident surfaces part like leaves of a book and the depth-fight
-  // becomes geometrically impossible for every stacking case. Each side
-  // then honestly carries its own centred figure, as the real wall would.
-  const FACET_PART = 0.0045;
+  // each side honestly carries its own centred figure, as the real wall
+  // would, and the material keeps the two from fighting over one depth
+  // (see `partLeaves` in plaster.ts). Moving the geometry itself apart also
+  // works, but it opens a slit at every seam, and the sun finds them all.
   const apex = new Map<number, [number, number, number]>();
   const cornerU = new Float32Array(count);
   interface FacetField {
@@ -137,9 +136,6 @@ export function withPaintAttribute(
         const len = Math.hypot(nx, ny) || 1;
         nx /= len;
         ny /= len;
-        // part the leaves: outward along the TRUE facing, before folding
-        pos.setX(i, pos.getX(i) + nx * FACET_PART);
-        pos.setY(i, pos.getY(i) + ny * FACET_PART);
         // fold the normal to a canonical half-plane so the field's frame
         // is orientation-stable
         if (nx * 0.9848 + ny * 0.1736 < 0) {
@@ -159,7 +155,6 @@ export function withPaintAttribute(
       }
     }
   }
-  pos.needsUpdate = true;
 
   // one frame per panel, from its AVERAGED facing (per-corner tangents
   // sheared the warped jug facets; one averaged tangent keeps each figure

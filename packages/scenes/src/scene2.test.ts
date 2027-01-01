@@ -35,17 +35,10 @@ describe('scene 2 — the measure', () => {
 
   it('draws the tracer over the same endpoints as the profile ink', () => {
     const o = makeScene2Objects();
-    const endpoints = (l: typeof o.tracer) => {
-      const pos = l.geometry.getAttribute('position');
-      const copies = Number(l.userData.inkStrokeCopies ?? 1);
-      const centre = Math.floor(copies / 2);
-      const first = 2 * centre;
-      const last = pos.count - 2 * copies + 2 * centre + 1;
-      return {
-        first: [pos.getX(first), pos.getZ(first)],
-        last: [pos.getX(last), pos.getZ(last)],
-      };
-    };
+    const endpoints = ({ ends }: typeof o.tracer) => ({
+      first: [ends[0]!, ends[2]!],
+      last: [ends.at(-3)!, ends.at(-1)!],
+    });
     const t = endpoints(o.tracer);
     const pk = endpoints(o.profileInk);
     // both begin at the base of the facet…
